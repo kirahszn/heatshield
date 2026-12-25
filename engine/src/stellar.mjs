@@ -1,4 +1,4 @@
-import { rpc, TransactionBuilder, Networks, Contract } from "@stellar/stellar-sdk";
+import { rpc, TransactionBuilder, Networks, Contract, scValToNative } from "@stellar/stellar-sdk";
 export const RPC_URL = "https://soroban-testnet.stellar.org";
 export const NETWORK = Networks.TESTNET;
 export const server = new rpc.Server(RPC_URL);
@@ -15,7 +15,6 @@ export async function simulate(sourceG, contractId, func, scvalArgs) {
     const m = sim.error.match(/Error\(Contract, #(\d+)\)/);
     return { ok: false, errorCode: m ? Number(m[1]) : null, errorRaw: sim.error.split("\n")[0] };
   }
-  const { scValToNative } = await import("@stellar/stellar-sdk");
   let retval = null;
   try { retval = sim.result?.retval ? scValToNative(sim.result.retval) : null; } catch {}
   return { ok: true, retval };
