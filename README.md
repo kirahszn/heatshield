@@ -117,6 +117,14 @@ npm run seed        # submit the "already went through" withdrawals
 - The demo apps hold only a valueless demo token. The broken app can be drained by anyone;
   never put anything of value in it.
 
+## What makes Heatshield distinct
+
+1. **It attacks a contract already deployed on Stellar**, over RPC simulation against the
+   live network — you point it at a contract address, not a local test harness.
+2. **For the unfinished-setup flaw, it doesn't just detect the condition — it builds a
+   forged proof with no real witness and shows the app accepting it.**
+3. **A website lets anyone watch the attacks run with no wallet and no setup.**
+
 ## Honest limits (still unproven)
 
 - The "test your own app" form is expected to work on apps built like these demos (a
