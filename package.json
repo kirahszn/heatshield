@@ -16,9 +16,11 @@
   },
   "description": "Heatshield attacks your zero-knowledge app before a thief does. Three simulated attacks on Stellar zk withdrawal apps.",
   "devDependencies": {
-    "snarkjs": "^0.8.1",
+    "buffer": "^6.0.3",
+    "circomlib": "^2.0.5",
     "circomlibjs": "^0.2.0",
-    "circomlib": "^2.0.5"
+    "esbuild": "^0.28.2",
+    "snarkjs": "^0.8.1"
   },
   "engines": {
     "node": ">=18"

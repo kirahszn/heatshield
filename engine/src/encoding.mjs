@@ -1,3 +1,4 @@
+import { Buffer } from "buffer";
 // Convert snarkjs vk/proof JSON into the byte layout Stellar's BN254 host wants,
 // and into Soroban ScVals.
 import { xdr, nativeToScVal, Address } from "@stellar/stellar-sdk";
