@@ -1,0 +1,10 @@
+# Rust / Soroban
+target/
+# Node
+node_modules/
+# Circuit + proof build artifacts (regenerate with scripts/)
+build/
+# Secrets & local keys — never commit
+.env
+.secrets/
+*.key

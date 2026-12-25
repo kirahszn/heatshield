@@ -1,1 +1,128 @@
-# heatshield
+# Heatshield
+
+**Heatshield attacks your zero-knowledge app before a thief does.**
+
+Zero-knowledge apps let people prove something — "I'm allowed to withdraw" — without
+revealing their details. If the developer makes one mistake, a thief can cheat the proof
+and take money. In February 2026, FoomCash lost about $2.26M because one trusted-setup step
+was skipped ([write-up](https://alpha.rekt.news/the-unfinished-proof)).
+
+Heatshield runs three known attacks against a Stellar zero-knowledge withdrawal app **in
+simulation** — nothing is ever stolen or sent to the network — and tells you, for each one:
+
+- **Got through** — the attack worked. It shows why it matters and how to fix it.
+- **Blocked** — the app refused the attack, and Heatshield can see *why*.
+- **Couldn't tell** — the attempt failed for another reason (e.g. an empty balance), which
+  doesn't prove a defence.
+
+> Heatshield **never** says an app is "safe". It only reports on these three attacks.
+
+## Who it's for
+
+Developers building zero-knowledge apps on Stellar who want a quick check before launch or
+before paying for a full audit.
+
+## The three attacks
+
+1. **Use the same proof twice** — resend a withdrawal that already went through.
+2. **Swap the receiver** — take a valid, unused proof and redirect the payout to a thief.
+3. **Fake proof against unfinished setup** — check the app's verification key for the
+   FoomCash mistake (`gamma == delta`) and, if it's there, build a proof with no real
+   witness and try it.
+
+All proofs are **Groth16 on the BN254 curve**, verified on-chain with Stellar's built-in
+`bn254` host functions (Protocol 25/26+).
+
+## Live demo (Stellar testnet)
+
+Two demo apps are deployed. Each pays out a **valueless demo token** when given a valid
+proof. One is broken on purpose; one has the three fixes.
+
+| | Contract ID | Explorer |
+|---|---|---|
+| **Broken app** | `CCLM56QQXXOXOD4MIMSGHUVMTMOCBYJXIMONBAH4VTETYY7TLLKEDO2A` | [view](https://stellar.expert/explorer/testnet/contract/CCLM56QQXXOXOD4MIMSGHUVMTMOCBYJXIMONBAH4VTETYY7TLLKEDO2A) |
+| **Protected app** | `CDOAAN36NO6L2H7WVQYN5KH7B2GZO3OH5MWDREHEOWGSMMK5536EVDAH` | [view](https://stellar.expert/explorer/testnet/contract/CDOAAN36NO6L2H7WVQYN5KH7B2GZO3OH5MWDREHEOWGSMMK5536EVDAH) |
+| Demo token (DEMO, no value) | `CCMIBHRFJKFRPMUPHGP3LWDMWBTCAEZ4ZQXODE2YOWC2UXG4MZVFZBBD` | [view](https://stellar.expert/explorer/testnet/contract/CCMIBHRFJKFRPMUPHGP3LWDMWBTCAEZ4ZQXODE2YOWC2UXG4MZVFZBBD) |
+
+The "already went through" transactions that attack 1 replays (real, verifiable):
+- Protected: [`b78e8f1e…`](https://stellar.expert/explorer/testnet/tx/b78e8f1e7460a990001de9dc67b89402d31643b5d584cc0713e718694d8b67f0)
+- Broken: [`9e8e6ef2…`](https://stellar.expert/explorer/testnet/tx/9e8e6ef2ec80186ea87b37d3a0688be12127dd0c56e90561eb348b4dc5a20ffd)
+
+## How to run (Windows + VS Code)
+
+You only need **[Node.js 18+](https://nodejs.org)** to run the attacks against the deployed
+demo apps. (Rust and the Stellar CLI are only needed to rebuild or redeploy — see below.)
+
+1. Install Node.js 18 or newer. In VS Code: **Terminal → New Terminal**.
+2. Clone and enter the project:
+   ```
+   git clone https://github.com/kirahszn/heatshield
+   cd heatshield
+   ```
+3. Install dependencies:
+   ```
+   npm install
+   ```
+4. Run the attacks:
+   ```
+   npm run attack:broken       # all three Got through
+   npm run attack:protected    # all three Blocked
+   ```
+5. Run the tests (one per attack, against the live testnet apps):
+   ```
+   npm test
+   ```
+
+There are no secrets or environment variables to set for the demo. The contract addresses
+live in `demo/addresses.json`.
+
+> A one-click website where judges press a button and watch both apps get attacked (no
+> wallet needed) is in progress and will be linked here when it lands.
+
+## What's in the repo
+
+```
+contracts/
+  shared/          Groth16-on-BN254 verifier, shared types + error codes
+  vulnerable-app/  demo app, broken on purpose (no replay/recipient checks)
+  secure-app/      demo app with the three fixes
+circuits/
+  withdraw.circom  depth-4 Merkle membership + Poseidon
+engine/
+  src/             the attack engine (classifies Got through / Blocked / Couldn't tell)
+  run.mjs          CLI
+  tests/           one test per attack
+scripts/
+  build-circuit.sh, make-proofs.mjs, deploy.sh, seed-demo.mjs
+demo/              deployed addresses + the public proof artifacts the engine uses
+```
+
+## Rebuild / redeploy (optional)
+
+Needs [Rust](https://rustup.rs), the `wasm32v1-none` target, and the
+[Stellar CLI](https://developers.stellar.org/docs/tools/cli). Then:
+
+```
+npm run circuit     # compile the circuit + make two keys (finished, and an unfinished one)
+npm run proofs      # generate the proof artifacts
+npm run deploy      # deploy token + both apps to testnet (needs funded hs-deployer/hs-thief keys)
+npm run seed        # submit the "already went through" withdrawals
+```
+
+## Safety
+
+- Heatshield tests only our own demo apps, or apps whose owner agrees.
+- It **never** asks for a secret key and **never** sends an attack to the network — every
+  attack is a read-only Stellar simulation.
+- The demo apps hold only a valueless demo token. The broken app can be drained by anyone;
+  never put anything of value in it.
+
+## Honest limits (still unproven)
+
+- The "test your own app" form is expected to work on apps built like these demos (a
+  withdrawal function taking a Groth16/BN254 proof, a nullifier, a recipient field and a
+  recipient). It may not fit apps shaped differently.
+- Telling "Blocked" from "Couldn't tell" relies on the app returning a clear error; an app
+  that fails opaquely will read as "Couldn't tell".
+- Heatshield checks exactly these three attacks. It is not an audit and does not certify
+  safety.

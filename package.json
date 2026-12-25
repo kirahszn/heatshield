@@ -1,0 +1,26 @@
+{
+  "name": "heatshield",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "attack:broken": "node engine/run.mjs broken",
+    "attack:protected": "node engine/run.mjs protected",
+    "test": "node --test engine/tests",
+    "circuit": "bash scripts/build-circuit.sh",
+    "proofs": "node scripts/make-proofs.mjs",
+    "deploy": "bash scripts/deploy.sh",
+    "seed": "node scripts/seed-demo.mjs"
+  },
+  "dependencies": {
+    "@stellar/stellar-sdk": "^17.5.0"
+  },
+  "description": "Heatshield attacks your zero-knowledge app before a thief does. Three simulated attacks on Stellar zk withdrawal apps.",
+  "devDependencies": {
+    "snarkjs": "^0.8.1",
+    "circomlibjs": "^0.2.0",
+    "circomlib": "^2.0.5"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
