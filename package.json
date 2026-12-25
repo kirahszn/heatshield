@@ -9,7 +9,8 @@
     "circuit": "bash scripts/build-circuit.sh",
     "proofs": "node scripts/make-proofs.mjs",
     "deploy": "bash scripts/deploy.sh",
-    "seed": "node scripts/seed-demo.mjs"
+    "seed": "node scripts/seed-demo.mjs",
+    "web:build": "esbuild web/src/main.mjs --bundle --format=esm --platform=browser --define:global=globalThis --outfile=docs/bundle.js && node -e \"fs=require('fs');fs.copyFileSync('web/index.html','docs/index.html')\""
   },
   "dependencies": {
     "@stellar/stellar-sdk": "^17.5.0"
