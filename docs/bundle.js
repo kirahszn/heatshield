@@ -56274,8 +56274,16 @@ async function forgedProof(ctx) {
     fix
   );
 }
-async function runAttacks(ctx) {
-  return [await replay(ctx), await recipientSwap(ctx), await forgedProof(ctx)];
+async function runAttacks(ctx, hooks = {}) {
+  const steps = [replay, recipientSwap, forgedProof];
+  const out = [];
+  for (let i = 0; i < steps.length; i++) {
+    hooks.onStart?.(i + 1);
+    const r = await steps[i](ctx);
+    out.push(r);
+    hooks.onResult?.(r);
+  }
+  return out;
 }
 
 // demo/addresses.json
@@ -56555,55 +56563,138 @@ function buildContext(which) {
 }
 
 // web/src/main.mjs
-var $ = (sel) => document.querySelector(sel);
+var $ = (s) => document.querySelector(s);
 var EXPLORER = ADDRESSES.explorer;
-var VERDICT_CLASS = {
+var TX_EXPLORER = EXPLORER.replace("/contract/", "/tx/");
+var logoSvg = $("#logo").content.firstElementChild;
+document.querySelectorAll(".logo-slot").forEach((slot) => slot.appendChild(logoSvg.cloneNode(true)));
+var VCLASS = {
   [VERDICT.GOT_THROUGH]: "got-through",
   [VERDICT.BLOCKED]: "blocked",
   [VERDICT.COULDNT_TELL]: "couldnt-tell"
 };
-function contractLink(id) {
-  return `<a href="${EXPLORER}${id}" target="_blank" rel="noopener">${id.slice(0, 6)}\u2026${id.slice(-4)}</a>`;
+var short = (id) => `${id.slice(0, 6)}\u2026${id.slice(-4)}`;
+var cLink = (id) => `<a href="${EXPLORER}${id}" target="_blank" rel="noopener">${short(id)}</a>`;
+var txLink = (h) => `<a href="${TX_EXPLORER}${h}" target="_blank" rel="noopener">${h.slice(0, 10)}\u2026</a>`;
+function chainRef(which, id) {
+  if (id === 1) {
+    const h = which === "protected" ? ADDRESSES.seedTx.protected : ADDRESSES.seedTx.broken;
+    return `<div class="chain">Replaying this real withdrawal: ${txLink(h)}</div>`;
+  }
+  return "";
 }
-function skeletonCards() {
-  return [1, 2, 3].map((id) => `
-    <div class="card running" id="card-${id}">
-      <div class="card-head"><span class="badge">running\u2026</span><span class="num">Attack ${id}</span></div>
-      <div class="card-name">simulating on Stellar testnet\u2026</div>
-    </div>`).join("");
-}
-function renderCard(r) {
-  const cls = VERDICT_CLASS[r.verdict] || "couldnt-tell";
+function pendingCard(id, name) {
   return `
-    <div class="card ${cls}">
-      <div class="card-head">
-        <span class="badge">${r.verdict}</span>
-        <span class="num">Attack ${r.id}</span>
+    <div class="card pending" id="card-${id}">
+      <div class="card-top">
+        <span class="idx">ATTACK 0${id}</span>
+        <span class="cname">${name}</span>
+        <span class="badge">waiting\u2026</span>
       </div>
-      <div class="card-name">${r.name}</div>
-      <div class="card-detail">${r.detail}</div>
-      <div class="card-fix"><strong>Fix:</strong> ${r.fix}</div>
     </div>`;
 }
-async function run(which, btn) {
+function runningCard(id) {
+  const el = $(`#card-${id}`);
+  if (!el) return;
+  el.classList.remove("pending");
+  el.querySelector(".badge").innerHTML = `<span class="spinner"></span>`;
+}
+function fillCard(which, r) {
+  const el = $(`#card-${r.id}`);
+  if (!el) return;
+  el.className = `card ${VCLASS[r.verdict]}`;
+  el.innerHTML = `
+    <div class="card-top">
+      <span class="idx">ATTACK 0${r.id}</span>
+      <span class="cname">${r.name}</span>
+      <span class="badge">${r.verdict}</span>
+    </div>
+    <div class="card-body">
+      <div class="why">${r.detail}</div>
+      ${chainRef(which, r.id)}
+      <div class="fix"><b>Fix:</b> ${r.fix}</div>
+    </div>`;
+}
+var NAMES = { 1: "Use the same proof twice", 2: "Swap the receiver's address", 3: "Fake proof against unfinished setup" };
+async function run(which) {
   const target = which === "protected" ? ADDRESSES.protectedApp : ADDRESSES.brokenApp;
-  document.querySelectorAll(".run-btn").forEach((b) => b.disabled = true);
-  $("#results-title").innerHTML = `${which === "protected" ? "Protected" : "Broken"} app &middot; ${contractLink(target)}`;
-  $("#results").innerHTML = skeletonCards();
+  document.querySelectorAll(".target-btn").forEach((b) => b.disabled = true);
+  $("#run-status").innerHTML = `Attacking the <b>${which === "protected" ? "protected" : "broken"}</b> app &middot; ${cLink(target)} &middot; simulating on Stellar testnet\u2026`;
+  $("#steps").innerHTML = [1, 2, 3].map((id) => pendingCard(id, NAMES[id])).join("");
   try {
-    const results = await runAttacks(buildContext(which));
-    $("#results").innerHTML = results.map(renderCard).join("");
+    await runAttacks(buildContext(which), {
+      onStart: (id) => runningCard(id),
+      onResult: (r) => fillCard(which, r)
+    });
+    $("#run-status").innerHTML = `Done &middot; ${which === "protected" ? "protected" : "broken"} app &middot; ${cLink(target)}`;
   } catch (e) {
-    $("#results").innerHTML = `<div class="card couldnt-tell"><div class="card-detail">Something went wrong talking to Stellar testnet: ${e.message}. Please try again.</div></div>`;
+    $("#run-status").innerHTML = `Couldn't reach Stellar testnet: ${e.message}. Please try again.`;
   } finally {
-    document.querySelectorAll(".run-btn").forEach((b) => b.disabled = false);
+    document.querySelectorAll(".target-btn").forEach((b) => b.disabled = false);
   }
 }
-$("#attack-broken").addEventListener("click", (e) => run("broken", e.target));
-$("#attack-protected").addEventListener("click", (e) => run("protected", e.target));
-$("#link-broken").href = EXPLORER + ADDRESSES.brokenApp;
-$("#link-protected").href = EXPLORER + ADDRESSES.protectedApp;
-$("#link-token").href = EXPLORER + ADDRESSES.token;
+$("#attack-broken").addEventListener("click", () => run("broken"));
+$("#attack-protected").addEventListener("click", () => run("protected"));
+$("#chain-list").innerHTML = [
+  ["Broken app", ADDRESSES.brokenApp, EXPLORER],
+  ["Protected app", ADDRESSES.protectedApp, EXPLORER],
+  ["Demo token (no value)", ADDRESSES.token, EXPLORER],
+  ["Withdrawal replayed on the broken app", ADDRESSES.seedTx.broken, TX_EXPLORER],
+  ["Withdrawal replayed on the protected app", ADDRESSES.seedTx.protected, TX_EXPLORER]
+].map(([k, id, base]) => `
+  <div class="chain-row">
+    <span class="k">${k}</span>
+    <code>${id}</code>
+    <a class="go" href="${base}${id}" target="_blank" rel="noopener">Open on stellar.expert \u2192</a>
+  </div>`).join("");
+function checkVk(raw) {
+  let vk;
+  try {
+    vk = JSON.parse(raw);
+  } catch {
+    return { ok: false, title: "That isn't valid JSON", body: "Paste the full contents of your verification_key.json file." };
+  }
+  const notes = [];
+  const proto = (vk.protocol || "").toLowerCase();
+  if (proto && proto !== "groth16")
+    return { ok: false, title: `This looks like a ${vk.protocol} key`, body: "Heatshield checks Groth16 keys. The FoomCash mistake is specific to Groth16." };
+  if (!vk.vk_gamma_2 || !vk.vk_delta_2 || !vk.IC)
+    return { ok: false, title: "This doesn't look like a Groth16 verification key", body: "Expected fields like vk_gamma_2, vk_delta_2 and IC. Export it with: snarkjs zkey export verificationkey." };
+  let flawed = false;
+  try {
+    flawed = setupUnfinished(vk);
+  } catch {
+  }
+  if (flawed) {
+    return {
+      ok: false,
+      danger: true,
+      title: "Danger \u2014 the trusted setup looks unfinished",
+      body: "gamma and delta are identical in this key. That's the FoomCash mistake: proofs can be forged with no real witness. Finish the Groth16 phase-2 contribution (snarkjs zkey contribute) so the two differ, then redeploy with the new key."
+    };
+  }
+  notes.push("gamma and delta differ \u2014 the key is not vulnerable to the FoomCash forgery.");
+  if (vk.curve) notes.push(`Curve: ${vk.curve}.`);
+  if (Array.isArray(vk.IC)) notes.push(`Public inputs (from IC): ${vk.IC.length - 1}.`);
+  return {
+    ok: true,
+    title: "No sign of the FoomCash mistake",
+    body: notes.join(" ") + " This checks attack 3 only \u2014 it is not a full audit, and Heatshield never certifies that an app is safe."
+  };
+}
+function renderVk(res) {
+  const box = $("#vk-result");
+  const cls = res.danger ? "got-through" : res.ok ? "blocked" : "couldnt-tell";
+  box.className = "card " + cls + " show";
+  box.innerHTML = `
+    <div class="card-top"><span class="cname">${res.title}</span></div>
+    <div class="card-body"><div class="why">${res.body}</div></div>`;
+}
+$("#vk-check").addEventListener("click", () => renderVk(checkVk($("#vk-input").value)));
+$("#vk-sample").addEventListener("click", () => {
+  $("#vk-input").value = JSON.stringify(unfinished_vk_default, null, 1);
+  renderVk(checkVk($("#vk-input").value));
+});
 /*! Bundled license information:
 
 @noble/ed25519/index.js:

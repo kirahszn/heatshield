@@ -10,7 +10,7 @@
     "proofs": "node scripts/make-proofs.mjs",
     "deploy": "bash scripts/deploy.sh",
     "seed": "node scripts/seed-demo.mjs",
-    "web:build": "esbuild web/src/main.mjs --bundle --format=esm --platform=browser --define:global=globalThis --outfile=docs/bundle.js && node -e \"fs=require('fs');fs.copyFileSync('web/index.html','docs/index.html')\""
+    "web:build": "esbuild web/src/main.mjs --bundle --format=esm --platform=browser --define:global=globalThis --outfile=docs/bundle.js && node -e \"fs=require('fs');for(const f of ['index.html','styles.css'])fs.copyFileSync('web/'+f,'docs/'+f)\""
   },
   "dependencies": {
     "@stellar/stellar-sdk": "^17.5.0"

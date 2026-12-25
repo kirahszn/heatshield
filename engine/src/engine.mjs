@@ -65,6 +65,16 @@ async function forgedProof(ctx) {
     `The forged proof passed the verifier but the call failed downstream (${r.errorRaw}).`, fix);
 }
 
-export async function runAttacks(ctx) {
-  return [await replay(ctx), await recipientSwap(ctx), await forgedProof(ctx)];
+// Runs the three attacks in order. Pass hooks {onStart(id), onResult(result)}
+// to drive a step-by-step UI; the full array is always returned.
+export async function runAttacks(ctx, hooks = {}) {
+  const steps = [replay, recipientSwap, forgedProof];
+  const out = [];
+  for (let i = 0; i < steps.length; i++) {
+    hooks.onStart?.(i + 1);
+    const r = await steps[i](ctx);
+    out.push(r);
+    hooks.onResult?.(r);
+  }
+  return out;
 }

@@ -3,110 +3,177 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <link rel="icon" href="data:,">
-  <title>Heatshield — attack a zero-knowledge app before a thief does</title>
-  <style>
-    :root {
-      --bg: #0b0f17; --panel: #141a26; --panel-2: #1b2433; --text: #e7edf5;
-      --muted: #93a1b5; --line: #263044; --accent: #5b9dff;
-      --danger: #ff5c6c; --danger-bg: #2a141a; --ok: #39d98a; --ok-bg: #11271d;
-      --warn: #ffcf5c; --warn-bg: #2a2410;
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0; background: var(--bg); color: var(--text);
-      font: 16px/1.55 ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-    }
-    .wrap { max-width: 860px; margin: 0 auto; padding: 32px 20px 64px; }
-    header h1 { font-size: 1.9rem; margin: 0 0 6px; letter-spacing: -0.02em; }
-    header p.lead { font-size: 1.1rem; color: var(--text); margin: 0 0 18px; }
-    .disclaimer {
-      background: var(--panel); border: 1px solid var(--line); border-left: 3px solid var(--accent);
-      border-radius: 8px; padding: 12px 14px; color: var(--muted); font-size: .92rem; margin-bottom: 22px;
-    }
-    .disclaimer strong { color: var(--text); }
-    .buttons { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 10px; }
-    .run-btn {
-      flex: 1 1 240px; cursor: pointer; border-radius: 10px; padding: 16px 18px;
-      font-size: 1.05rem; font-weight: 650; color: #fff; border: 1px solid transparent;
-      transition: transform .05s ease, opacity .2s ease;
-    }
-    .run-btn:active { transform: translateY(1px); }
-    .run-btn:disabled { opacity: .55; cursor: wait; }
-    #attack-broken { background: linear-gradient(180deg,#ff6b78,#e23b4c); }
-    #attack-protected { background: linear-gradient(180deg,#45e39a,#1eb673); color:#06281b; }
-    .btn-sub { display:block; font-weight: 450; font-size: .82rem; opacity: .9; margin-top: 2px; }
-    #results-title { color: var(--muted); font-size: .95rem; margin: 22px 0 10px; min-height: 1.2em; }
-    #results-title a { color: var(--accent); text-decoration: none; }
-    .grid { display: grid; gap: 12px; }
-    .card {
-      background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px;
-    }
-    .card.running { opacity: .7; }
-    .card-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
-    .num { color: var(--muted); font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; }
-    .badge { font-weight: 700; font-size: .85rem; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--line); }
-    .card-name { font-weight: 650; margin-bottom: 4px; }
-    .card-detail { color: var(--text); font-size: .95rem; }
-    .card-fix { color: var(--muted); font-size: .88rem; margin-top: 8px; }
-    .got-through { border-left: 3px solid var(--danger); }
-    .got-through .badge { color: var(--danger); background: var(--danger-bg); border-color: var(--danger); }
-    .blocked { border-left: 3px solid var(--ok); }
-    .blocked .badge { color: var(--ok); background: var(--ok-bg); border-color: var(--ok); }
-    .couldnt-tell { border-left: 3px solid var(--warn); }
-    .couldnt-tell .badge { color: var(--warn); background: var(--warn-bg); border-color: var(--warn); }
-    footer { margin-top: 30px; border-top: 1px solid var(--line); padding-top: 18px; color: var(--muted); font-size: .9rem; }
-    footer a { color: var(--accent); text-decoration: none; }
-    footer h3 { color: var(--text); font-size: .95rem; margin: 0 0 6px; }
-    footer ul { margin: 0 0 14px; padding-left: 18px; }
-    code { background: var(--panel-2); padding: 1px 6px; border-radius: 5px; font-size: .85em; }
-  </style>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2 4 5v6c0 5 3.4 8.5 8 11 4.6-2.5 8-6 8-11V5z' fill='%23ff5d4d'/%3E%3C/svg%3E" />
+  <title>Heatshield — attack your zero-knowledge app before a thief does</title>
+  <meta name="description" content="Heatshield runs three known attacks against a Stellar zero-knowledge app, in simulation, and tells you which got through and how to fix them." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
-  <div class="wrap">
-    <header>
-      <h1>Heatshield</h1>
-      <p class="lead">Attacks your zero-knowledge app before a thief does.</p>
-    </header>
+  <template id="logo">
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <defs><linearGradient id="emg" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#ff9a3d"/><stop offset="1" stop-color="#ff4d6d"/>
+      </linearGradient></defs>
+      <path d="M12 2 4 5v6c0 5 3.4 8.5 8 11 4.6-2.5 8-6 8-11V5z" fill="url(#emg)"/>
+      <path d="M12 2 4 5v6c0 5 3.4 8.5 8 11V2z" fill="#000" opacity=".18"/>
+      <path d="M13.2 7 8.5 12.6h2.9L10.4 17 15.5 11h-3z" fill="#fff" opacity=".92"/>
+    </svg>
+  </template>
 
-    <div class="disclaimer">
-      Press a button to run three known attacks against a real app deployed on <strong>Stellar
-      testnet</strong>. Everything runs in simulation from your browser — nothing is stolen,
-      and nothing is sent to the network. No wallet needed.
-      <strong>Heatshield never says an app is "safe"</strong> — it only reports on these three attacks.
+  <nav class="nav">
+    <div class="wrap">
+      <span class="brand"><span class="logo-slot"></span>Heatshield</span>
+      <div class="nav-links">
+        <a href="#how">How it works</a>
+        <a href="#demo">Live demo</a>
+        <a href="#onchain">On-chain proof</a>
+        <a href="#test">Test your app</a>
+        <a class="nav-cta" href="https://github.com/kirahszn/heatshield" target="_blank" rel="noopener">GitHub</a>
+      </div>
     </div>
+  </nav>
 
-    <div class="buttons">
-      <button class="run-btn" id="attack-broken">
-        Attack the broken app
-        <span class="btn-sub">built with three mistakes on purpose</span>
-      </button>
-      <button class="run-btn" id="attack-protected">
-        Attack the protected app
-        <span class="btn-sub">the same app, with the fixes</span>
-      </button>
+  <header class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <span class="eyebrow">Zero-knowledge security · Stellar</span>
+        <h1>Attack your zero-knowledge app <span class="accent">before a thief does.</span></h1>
+        <p class="sub">Heatshield runs three known attacks against a live Stellar app — all in simulation — and shows you which got through, why it matters, and the exact fix.</p>
+        <div class="hero-cta">
+          <a class="btn btn-primary" href="#demo">Run the live demo</a>
+          <a class="btn btn-ghost" href="#how">See how it works</a>
+        </div>
+        <div class="hero-meta">
+          <span><b>Groth16 / BN254</b> proofs</span>
+          <span><b>Stellar testnet</b>, Protocol 30</span>
+          <span><b>No wallet</b> needed</span>
+        </div>
+      </div>
+      <aside class="hook">
+        <div class="eyebrow">The $2.26M lesson</div>
+        <div class="big">$2.26M</div>
+        <div class="label">drained from FoomCash, February 2026</div>
+        <p>One trusted-setup step was skipped, so forged proofs were accepted. Much was later returned by whitehats — but the bug is a one-line mistake any zero-knowledge app can make. Heatshield checks for exactly this. <a href="https://alpha.rekt.news/the-unfinished-proof" target="_blank" rel="noopener">Read the story →</a></p>
+      </aside>
     </div>
+  </header>
 
-    <div id="results-title"></div>
-    <div id="results" class="grid"></div>
+  <main>
+    <section id="how">
+      <div class="wrap">
+        <div class="section-head">
+          <span class="eyebrow">How it works</span>
+          <h2>Three attacks, every result honest</h2>
+          <p>Zero-knowledge apps let people prove something — "I'm allowed to withdraw" — without revealing their details. One developer mistake lets a thief cheat the proof. Heatshield simulates the three most common mistakes against a real contract. Every attack is read-only: nothing is stolen and nothing is sent to the network.</p>
+        </div>
+        <div class="attacks-grid">
+          <div class="attack-tile">
+            <div class="n">ATTACK 01</div>
+            <h3>Use the same proof twice</h3>
+            <p>Replay a withdrawal that already went through. A safe app records spent proofs and refuses the second one.</p>
+          </div>
+          <div class="attack-tile">
+            <div class="n">ATTACK 02</div>
+            <h3>Swap the receiver</h3>
+            <p>Take a valid, unused proof and redirect the payout to a thief. A safe app ties the recipient into the proof.</p>
+          </div>
+          <div class="attack-tile">
+            <div class="n">ATTACK 03</div>
+            <h3>Fake proof, unfinished setup</h3>
+            <p>The FoomCash mistake. If the trusted setup was left unfinished, Heatshield forges a proof with no real secret and tries it.</p>
+          </div>
+        </div>
+      </div>
+    </section>
 
-    <footer>
-      <h3>The three attacks</h3>
-      <ul>
-        <li><strong>Use the same proof twice</strong> — replay a withdrawal that already went through.</li>
-        <li><strong>Swap the receiver</strong> — redirect a valid, unused proof to a thief.</li>
-        <li><strong>Fake proof against unfinished setup</strong> — the mistake behind the FoomCash hack; if the setup was left unfinished, a proof with no real secret is forged and tried.</li>
-      </ul>
-      <h3>See it on-chain</h3>
-      <ul>
-        <li>Broken app: <a id="link-broken" target="_blank" rel="noopener">on Stellar testnet</a></li>
-        <li>Protected app: <a id="link-protected" target="_blank" rel="noopener">on Stellar testnet</a></li>
-        <li>Demo token (no value): <a id="link-token" target="_blank" rel="noopener">on Stellar testnet</a></li>
-      </ul>
-      <p>Groth16 proofs on the BN254 curve. The demo apps hold only a valueless demo token.
-      Heatshield checks exactly these three attacks; it is not an audit.</p>
-    </footer>
-  </div>
+    <section id="demo">
+      <div class="wrap">
+        <div class="section-head">
+          <span class="eyebrow">Live demo</span>
+          <h2>Press a button. Watch it happen.</h2>
+          <p>Two demo apps are deployed on Stellar testnet — the same withdrawal app, one built with three mistakes on purpose and one with the fixes. Each holds only a valueless demo token.</p>
+        </div>
+        <div class="disclaimer-strip">
+          Everything runs from your browser as a read-only simulation. <b>Heatshield never says an app is "safe"</b> — it only reports on these three attacks, and it is not a full audit.
+        </div>
+        <div class="target-toggle">
+          <button class="target-btn broken" id="attack-broken">
+            <span class="t"><span class="dot red"></span>Attack the broken app</span>
+            <span class="d">built with three mistakes on purpose</span>
+          </button>
+          <button class="target-btn protected" id="attack-protected">
+            <span class="t"><span class="dot green"></span>Attack the protected app</span>
+            <span class="d">the same app, with the fixes</span>
+          </button>
+        </div>
+        <div id="run-status"></div>
+        <div id="steps" class="steps"></div>
+      </div>
+    </section>
+
+    <section id="onchain">
+      <div class="wrap">
+        <div class="section-head">
+          <span class="eyebrow">On-chain proof</span>
+          <h2>Verify every claim yourself</h2>
+          <p>The contracts and the real withdrawal transactions are on Stellar testnet. Open them on stellar.expert.</p>
+        </div>
+        <div class="chain-list" id="chain-list"></div>
+      </div>
+    </section>
+
+    <section id="test">
+      <div class="wrap">
+        <div class="section-head">
+          <span class="eyebrow">Test your own app</span>
+          <h2>Check your verification key</h2>
+          <p>Attack 3 is the costliest and the easiest to check: paste your Groth16 verification key (the public <code>verification_key.json</code> from snarkjs) and Heatshield checks it for the FoomCash mistake and basic structure — entirely in your browser, nothing uploaded.</p>
+        </div>
+        <div class="form-card">
+          <label for="vk-input">Verification key (JSON)</label>
+          <textarea id="vk-input" placeholder='{ "protocol": "groth16", "curve": "bn128", "vk_alpha_1": [...], "vk_gamma_2": [...], "vk_delta_2": [...], "IC": [...] }'></textarea>
+          <div class="row">
+            <button class="btn btn-primary" id="vk-check">Check the key</button>
+            <button class="btn btn-ghost" id="vk-sample">Load a flawed sample</button>
+          </div>
+          <div id="vk-result"></div>
+          <p class="form-note"><b>What this does and doesn't do.</b> The key check is generic — it works for any Groth16/BN254 app. The live replay and receiver-swap attacks above are built around apps shaped like our demo (a <code>withdraw</code> that takes a proof, a nullifier, a recipient field and a recipient); testing those against your own deployed app is available in the command-line tool. Heatshield checks these three attacks only and never certifies that an app is safe.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <div class="cols">
+        <div>
+          <h4><span class="logo-slot"></span> Heatshield</h4>
+          <p>Attacks your zero-knowledge app before a thief does. Built for the Stellar Hacks: Full Orbit hackathon.</p>
+        </div>
+        <div>
+          <h4>The attacks</h4>
+          <ul>
+            <li>Use the same proof twice</li>
+            <li>Swap the receiver</li>
+            <li>Fake proof, unfinished setup</li>
+          </ul>
+        </div>
+        <div>
+          <h4>Links</h4>
+          <ul>
+            <li><a href="https://github.com/kirahszn/heatshield" target="_blank" rel="noopener">Source on GitHub</a></li>
+            <li><a href="https://alpha.rekt.news/the-unfinished-proof" target="_blank" rel="noopener">The FoomCash story</a></li>
+            <li><a href="#demo">Run the demo</a></li>
+          </ul>
+        </div>
+      </div>
+      <p style="margin-top:26px">Simulation only · Groth16 on BN254 · demo apps hold a valueless token · Heatshield checks three attacks and is not an audit.</p>
+    </div>
+  </footer>
+
   <script type="module" src="./bundle.js"></script>
 </body>
 </html>
