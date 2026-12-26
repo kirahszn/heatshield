@@ -9,7 +9,10 @@ name: Hourly theft record
 
 on:
   schedule:
-    - cron: "11 * * * *"      # about every hour (GitHub may run it late)
+    # Twice an hour, offset from the busy top of the hour so GitHub is less
+    # likely to drop the run. Still "about every hour" in practice.
+    - cron: "17 * * * *"
+    - cron: "47 * * * *"
   workflow_dispatch: {}        # allow a manual run too
 
 permissions:
