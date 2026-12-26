@@ -1,22 +1,33 @@
-name: Hourly theft record
+name: Hourly record
 
-# Runs the existing Heatshield engine against both demo apps on a schedule and
-# appends the real outcome (with its time and a link to this job log) to the
-# "record" branch. Simulation only: nothing is submitted, no secret key is used.
+# Heatshield re-runs the three attacks against both demo apps about once an
+# hour and appends the real outcome (with its time and a link to this job log)
+# to the "record" branch. Simulation only: nothing is submitted, no secret key.
 #
-# Scheduled runs are best-effort and often late, so the site says "about every
-# hour" and shows any gaps as gaps.
+# It keeps itself going: each run waits, then starts the next run with
+# workflow_dispatch (which the default GITHUB_TOKEN is allowed to do). GitHub's
+# own cron schedule is unreliable, so the chain does not depend on it.
+#
+# To (re)start the chain once, run this workflow from the Actions tab (or via
+# the API) with write=false, which starts the loop without writing a manual
+# entry. Every later run is started by the previous run, so only self-started
+# runs ever appear in the record.
 
 on:
-  schedule:
-    # Twice an hour, offset from the busy top of the hour so GitHub is less
-    # likely to drop the run. Still "about every hour" in practice.
-    - cron: "17 * * * *"
-    - cron: "47 * * * *"
-  workflow_dispatch: {}        # allow a manual run too
+  workflow_dispatch:
+    inputs:
+      write:
+        description: "Append an entry for this run (false only for the first kick)"
+        type: string
+        default: "true"
+      wait:
+        description: "Seconds to wait before starting the next run"
+        type: string
+        default: "3300"
 
 permissions:
   contents: write              # push the appended record to the "record" branch
+  actions: write               # start the next run with workflow_dispatch
 
 concurrency:
   group: heatshield-record
@@ -25,6 +36,7 @@ concurrency:
 jobs:
   record:
     runs-on: ubuntu-latest
+    timeout-minutes: 75
     steps:
       - name: Check out the code
         uses: actions/checkout@v4
@@ -35,14 +47,17 @@ jobs:
           node-version: "20"
 
       - name: Install dependencies
+        if: ${{ inputs.write != 'false' }}
         run: npm install --omit=dev --no-audit --no-fund
 
-      - name: Run the three thefts against both apps
+      - name: Run the three attacks against both apps
+        if: ${{ inputs.write != 'false' }}
         env:
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: node scripts/record-run.mjs > entry.json
 
       - name: Append the record to the "record" branch
+        if: ${{ inputs.write != 'false' }}
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
@@ -64,3 +79,13 @@ jobs:
           git add record.json
           git commit -m "record: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
           git push origin record
+
+      - name: Wait, then start the next run itself
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          WAIT: ${{ inputs.wait }}
+        run: |
+          set -euo pipefail
+          sleep "${WAIT:-3300}"
+          gh workflow run record.yml --ref "${GITHUB_REF_NAME}" -f write=true -f wait=3300
