@@ -3,141 +3,91 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2 4 5v6c0 5 3.4 8.5 8 11 4.6-2.5 8-6 8-11V5z' fill='%23ff5d4d'/%3E%3C/svg%3E" />
-  <title>Heatshield: attack your zero-knowledge app before a thief does</title>
-  <meta name="description" content="Heatshield runs three known attacks against a Stellar zero-knowledge app, in simulation, and tells you which got through and how to fix them." />
+  <title>Heatshield — we try to rob your app before a thief does</title>
+  <meta name="description" content="Some apps let people withdraw money privately by proving they are allowed to. One mistake lets a thief take it. Heatshield runs three real thefts and shows which ones work." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Serif:ital,wght@0,400;0,500;0,600;0,700;1,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
-  <template id="logo">
-    <svg viewBox="0 0 24 24" aria-hidden="true">
-      <defs><linearGradient id="emg" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0" stop-color="#ff9a3d"/><stop offset="1" stop-color="#ff4d6d"/>
-      </linearGradient></defs>
-      <path d="M12 2 4 5v6c0 5 3.4 8.5 8 11 4.6-2.5 8-6 8-11V5z" fill="url(#emg)"/>
-      <path d="M12 2 4 5v6c0 5 3.4 8.5 8 11V2z" fill="#000" opacity=".18"/>
-      <path d="M13.2 7 8.5 12.6h2.9L10.4 17 15.5 11h-3z" fill="#fff" opacity=".92"/>
-    </svg>
-  </template>
-
-  <nav class="nav">
-    <div class="wrap">
-      <span class="brand"><span class="logo-slot"></span>Heatshield</span>
-      <div class="nav-links">
-        <a href="#how">How it works</a>
-        <a href="#onchain">On-chain proof</a>
-        <a href="#test">Test your app</a>
-        <a class="nav-cta" href="https://github.com/kirahszn/heatshield" target="_blank" rel="noopener">GitHub</a>
-      </div>
-    </div>
-  </nav>
-
-  <header class="hero">
-    <div class="wrap">
-      <span class="eyebrow">Zero-knowledge security on Stellar</span>
-      <h1>Attack your <span class="nowrap">zero-knowledge</span> app <span class="accent">before a thief does.</span></h1>
-      <p class="sub">Three known attacks, run against a live Stellar app in simulation. Pick a target and watch each one get through or get blocked.</p>
-
-      <div class="demo">
-        <div class="target-toggle">
-          <button class="target-btn broken" id="attack-broken">
-            <span class="t"><span class="dot red"></span>Attack the broken app</span>
-            <span class="d">built with three mistakes on purpose</span>
-          </button>
-          <button class="target-btn protected" id="attack-protected">
-            <span class="t"><span class="dot green"></span>Attack the protected app</span>
-            <span class="d">the same app, with the fixes</span>
-          </button>
-        </div>
-        <div id="run-status"></div>
-        <div id="steps" class="steps"></div>
-        <p class="demo-note">Everything runs read-only in your browser, nothing is sent to the network and no wallet is needed. Heatshield checks these three attacks only, never calls an app "safe", and is not a full audit.</p>
-      </div>
-    </div>
+  <header class="masthead">
+    <div class="wordmark">Heatshield</div>
+    <div class="tagline">A theft test for private&#8209;withdrawal apps on Stellar</div>
   </header>
 
   <main>
-    <section class="foom">
-      <div class="wrap foom-row">
-        <div class="foom-fig"><b>$2.26M</b><span>FoomCash, Feb 2026</span></div>
-        <p>This happened on Ethereum and Base, not Stellar. One setup step was skipped, so forged proofs were accepted, and about $1.84M was later returned. The same mistake can hit a zero-knowledge app on Stellar, and attack 3 checks for exactly it. <a href="https://alpha.rekt.news/the-unfinished-proof" target="_blank" rel="noopener">Read the story</a></p>
+    <section class="top">
+      <div class="lede">
+        <h1>We try to rob your app before a thief does.</h1>
+        <p class="lede-sub">Some apps let people take out money privately, by proving they are allowed to. One small mistake lets a thief take it instead. Heatshield runs three real thefts on the app and shows you which ones work.</p>
       </div>
-    </section>
 
-    <section id="how">
-      <div class="wrap">
-        <h2>The three attacks</h2>
-        <ol class="how-list">
-          <li><span class="n">01</span><p><b>Use the same proof twice.</b> Replay a withdrawal that already went through. A protected app records spent proofs and refuses the replay.</p></li>
-          <li><span class="n">02</span><p><b>Swap the receiver.</b> Redirect a valid, unused proof to a thief. A protected app ties the recipient into the proof.</p></li>
-          <li><span class="n">03</span><p><b>Fake proof, unfinished setup.</b> The FoomCash mistake. If the setup was left unfinished, Heatshield forges a proof with no real secret and tries it.</p></li>
-        </ol>
-      </div>
-    </section>
-
-    <section id="onchain">
-      <div class="wrap">
-        <details class="disclosure">
-          <summary>
-            <span class="sum-head"><span class="eyebrow">On-chain proof</span><h2>Verify every claim yourself</h2></span>
-            <span class="chev" aria-hidden="true"></span>
-          </summary>
-          <p class="disc-intro">The contracts and the real withdrawal transactions live on Stellar testnet. Open any of them on stellar.expert.</p>
-          <div class="chain-list" id="chain-list"></div>
-        </details>
-      </div>
-    </section>
-
-    <section id="test">
-      <div class="wrap">
-        <details class="disclosure">
-          <summary>
-            <span class="sum-head"><span class="eyebrow">Test your own app</span><h2>Check your verification key</h2></span>
-            <span class="chev" aria-hidden="true"></span>
-          </summary>
-          <p class="disc-intro">Paste your Groth16 verification key, the public <code>verification_key.json</code> from snarkjs. The check runs in your browser and nothing is uploaded.</p>
-          <div class="form-card">
-            <label for="vk-input">Verification key (JSON)</label>
-            <textarea id="vk-input" placeholder='{ "protocol": "groth16", "curve": "bn128", "vk_alpha_1": [...], "vk_gamma_2": [...], "vk_delta_2": [...], "IC": [...] }'></textarea>
-            <div class="row">
-              <button class="btn btn-primary" id="vk-check">Check the key</button>
-              <button class="btn btn-ghost" id="vk-sample">Load a flawed sample</button>
+      <div class="panel" id="demo">
+        <div class="scene">
+          <div class="party party-app">
+            <div class="party-label">The app holds</div>
+            <div class="pot" id="pot">
+              <span class="coin" data-slot="0"></span>
+              <span class="coin" data-slot="1"></span>
+              <span class="coin" data-slot="2"></span>
             </div>
-            <div id="vk-result"></div>
-            <p class="form-note">The key check works for any Groth16 app. The two live attacks above are built for apps shaped like our demo, so the command line tool runs those against your own app.</p>
+            <div class="party-count" id="pot-count">3 demo payouts</div>
           </div>
-        </details>
+          <div class="handoff" id="handoff" aria-hidden="true">&#8594;</div>
+          <div class="party party-thief">
+            <div class="party-label">The thief took</div>
+            <div class="bag" id="bag"></div>
+            <div class="party-count" id="bag-count">nothing yet</div>
+          </div>
+        </div>
+        <p class="scene-note">A simulation. No real tokens move.</p>
+        <div class="controls">
+          <button id="run-broken" class="btn btn-broken" type="button">Rob the broken app</button>
+          <button id="run-protected" class="btn btn-protected" type="button">Rob the protected app</button>
+        </div>
+        <p class="run-state" id="run-state" role="status">Pick an app to start. The coins are demo tokens with no value, and every run is a simulation on Stellar testnet.</p>
       </div>
     </section>
+
+    <section class="report" aria-label="Theft report">
+      <ol class="ledger" id="ledger"></ol>
+      <p class="stage-note">Heatshield never submits a transaction and never calls an app &ldquo;safe&rdquo;. It checks these three thefts only.</p>
+    </section>
+
+    <section class="story">
+      <div class="story-fig">$2.26M</div>
+      <div class="story-body">
+        <h2>This is not hypothetical</h2>
+        <p>In February 2026 a withdrawal app called FoomCash lost about $2.26M, and about $1.84M was later returned. It happened on Ethereum and Base, not Stellar, when one setup step was skipped. The third theft checks for that exact mistake. <a href="https://alpha.rekt.news/the-unfinished-proof" target="_blank" rel="noopener">Read what happened</a>.</p>
+      </div>
+    </section>
+
+    <div class="folds">
+      <details class="fold" id="onchain">
+        <summary><h2>See it on chain</h2><span class="fold-sign" aria-hidden="true"></span></summary>
+        <div class="fold-body">
+          <p>Both demo apps are live on Stellar testnet. One was built with the three mistakes on purpose, one has the fixes. Each pays a valueless demo token when given a valid proof.</p>
+          <ul class="chain-list" id="chain-list"></ul>
+        </div>
+      </details>
+
+      <details class="fold" id="test">
+        <summary><h2>Test your own app</h2><span class="fold-sign" aria-hidden="true"></span></summary>
+        <div class="fold-body">
+          <p>Paste your Groth16 verification key, the public <code>verification_key.json</code> from snarkjs. It is checked in your browser and nothing is uploaded. This check covers the third theft, the FoomCash mistake, and works for any Groth16 key.</p>
+          <label for="vk-input">Verification key (JSON)</label>
+          <textarea id="vk-input" placeholder='{ "protocol": "groth16", "curve": "bn128", "vk_gamma_2": [...], "vk_delta_2": [...], "IC": [...] }'></textarea>
+          <button id="vk-check" class="btn btn-plain" type="button">Check the key</button>
+          <div id="vk-result" class="vk-result"></div>
+        </div>
+      </details>
+    </div>
   </main>
 
   <footer>
-    <div class="wrap">
-      <div class="cols">
-        <div>
-          <h4><span class="logo-slot"></span>Heatshield</h4>
-          <p>Attacks your zero-knowledge app before a thief does. Built for the Stellar Hacks: Full Orbit hackathon.</p>
-        </div>
-        <div>
-          <h4>The attacks</h4>
-          <ul>
-            <li>Use the same proof twice</li>
-            <li>Swap the receiver</li>
-            <li>Fake proof, unfinished setup</li>
-          </ul>
-        </div>
-        <div>
-          <h4>Links</h4>
-          <ul>
-            <li><a href="https://github.com/kirahszn/heatshield" target="_blank" rel="noopener">Source on GitHub</a></li>
-            <li><a href="https://alpha.rekt.news/the-unfinished-proof" target="_blank" rel="noopener">The FoomCash story</a></li>
-          </ul>
-        </div>
-      </div>
-    </div>
+    <div class="foot-brand">Heatshield</div>
+    <p>Built for the Stellar Hacks: Full Orbit hackathon. <a href="https://github.com/kirahszn/heatshield" target="_blank" rel="noopener">Source on GitHub</a>.</p>
   </footer>
 
   <script type="module" src="./bundle.js"></script>
