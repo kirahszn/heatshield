@@ -95,6 +95,19 @@ function fillRow(r) {
     ${dev}`;
 }
 
+function summarise(results) {
+  const paid = results.filter((r) => r.verdict === VERDICT.GOT_THROUGH).length;
+  const blocked = results.filter((r) => r.verdict === VERDICT.BLOCKED).length;
+  const unclear = 3 - paid - blocked;
+  if (paid === 3) return "All three thefts worked. The app was emptied.";
+  if (blocked === 3) return "All three thefts were blocked. The pot is untouched.";
+  const parts = [];
+  parts.push(`${paid} of 3 thefts worked`);
+  if (blocked) parts.push(`${blocked} blocked`);
+  if (unclear) parts.push(`${unclear} with no clear result`);
+  return parts.join(", ") + ".";
+}
+
 async function run(which) {
   const broken = which !== "protected";
   resetScene();
@@ -102,16 +115,14 @@ async function run(which) {
   $("#run-state").textContent = `Running three thefts on the ${broken ? "broken" : "protected"} app, simulated on Stellar testnet…`;
   renderPending();
   try {
-    await runAttacks(buildContext(which), {
+    const results = await runAttacks(buildContext(which), {
       onStart: () => {},
       onResult: (r) => {
         fillRow(r);
         if (r.verdict === VERDICT.GOT_THROUGH) steal(r.id - 1);
       },
     });
-    $("#run-state").textContent = broken
-      ? "The broken app paid the thief on every theft it could."
-      : "The protected app kept its pot. It refused every theft.";
+    $("#run-state").textContent = summarise(results);
   } catch (e) {
     $("#run-state").textContent = `Couldn't reach Stellar testnet: ${e.message}. Please try again.`;
   } finally {

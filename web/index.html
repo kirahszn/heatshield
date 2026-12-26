@@ -7,7 +7,7 @@
   <meta name="description" content="Some apps let people withdraw money privately by proving they are allowed to. One mistake lets a thief take it. Heatshield runs three real thefts and shows which ones work." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Serif:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Serif:ital,wght@0,400;0,500;0,600;0,700;1,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
@@ -23,12 +23,7 @@
         <p class="lede-sub">Some apps let people take out money privately, by proving they are allowed to. One small mistake lets a thief take it instead. Heatshield runs three real thefts on the app and shows you which ones work.</p>
       </div>
 
-      <div class="stage" id="demo">
-        <div class="stage-head">
-          <h2>Rob an app and watch</h2>
-          <p>Pick an app. The coins are demo tokens with no value, and every run is a simulation on Stellar testnet.</p>
-        </div>
-
+      <div class="panel" id="demo">
         <div class="scene">
           <div class="party party-app">
             <div class="party-label">The app holds</div>
@@ -47,17 +42,17 @@
           </div>
         </div>
         <p class="scene-note">A simulation. No real tokens move.</p>
-
         <div class="controls">
           <button id="run-broken" class="btn btn-broken" type="button">Rob the broken app</button>
           <button id="run-protected" class="btn btn-protected" type="button">Rob the protected app</button>
         </div>
-        <p class="run-state" id="run-state" role="status">Three thefts, waiting to run.</p>
-
-        <ol class="ledger" id="ledger"></ol>
-
-        <p class="stage-note">Heatshield never submits a transaction and never calls an app &ldquo;safe&rdquo;. It checks these three thefts only.</p>
+        <p class="run-state" id="run-state" role="status">Pick an app to start. The coins are demo tokens with no value, and every run is a simulation on Stellar testnet.</p>
       </div>
+    </section>
+
+    <section class="report" aria-label="Theft report">
+      <ol class="ledger" id="ledger"></ol>
+      <p class="stage-note">Heatshield never submits a transaction and never calls an app &ldquo;safe&rdquo;. It checks these three thefts only.</p>
     </section>
 
     <section class="story">
@@ -68,24 +63,26 @@
       </div>
     </section>
 
-    <details class="fold" id="onchain">
-      <summary><h2>See it on chain</h2><span class="fold-sign" aria-hidden="true"></span></summary>
-      <div class="fold-body">
-        <p>Both demo apps are live on Stellar testnet. One was built with the three mistakes on purpose, one has the fixes. Each pays a valueless demo token when given a valid proof.</p>
-        <ul class="chain-list" id="chain-list"></ul>
-      </div>
-    </details>
+    <div class="folds">
+      <details class="fold" id="onchain">
+        <summary><h2>See it on chain</h2><span class="fold-sign" aria-hidden="true"></span></summary>
+        <div class="fold-body">
+          <p>Both demo apps are live on Stellar testnet. One was built with the three mistakes on purpose, one has the fixes. Each pays a valueless demo token when given a valid proof.</p>
+          <ul class="chain-list" id="chain-list"></ul>
+        </div>
+      </details>
 
-    <details class="fold" id="test">
-      <summary><h2>Test your own app</h2><span class="fold-sign" aria-hidden="true"></span></summary>
-      <div class="fold-body">
-        <p>Paste your Groth16 verification key, the public <code>verification_key.json</code> from snarkjs. It is checked in your browser and nothing is uploaded. This check covers the third theft, the FoomCash mistake, and works for any Groth16 key.</p>
-        <label for="vk-input">Verification key (JSON)</label>
-        <textarea id="vk-input" placeholder='{ "protocol": "groth16", "curve": "bn128", "vk_gamma_2": [...], "vk_delta_2": [...], "IC": [...] }'></textarea>
-        <button id="vk-check" class="btn btn-plain" type="button">Check the key</button>
-        <div id="vk-result" class="vk-result"></div>
-      </div>
-    </details>
+      <details class="fold" id="test">
+        <summary><h2>Test your own app</h2><span class="fold-sign" aria-hidden="true"></span></summary>
+        <div class="fold-body">
+          <p>Paste your Groth16 verification key, the public <code>verification_key.json</code> from snarkjs. It is checked in your browser and nothing is uploaded. This check covers the third theft, the FoomCash mistake, and works for any Groth16 key.</p>
+          <label for="vk-input">Verification key (JSON)</label>
+          <textarea id="vk-input" placeholder='{ "protocol": "groth16", "curve": "bn128", "vk_gamma_2": [...], "vk_delta_2": [...], "IC": [...] }'></textarea>
+          <button id="vk-check" class="btn btn-plain" type="button">Check the key</button>
+          <div id="vk-result" class="vk-result"></div>
+        </div>
+      </details>
+    </div>
   </main>
 
   <footer>

@@ -58,12 +58,11 @@ main { max-width: 1040px; margin: 0 auto; padding: 0 1.5rem 4rem; }
 
 /* ---------- first screen: lede + demo side by side ---------- */
 .top {
-  display: grid; gap: 2.4rem; align-items: start;
-  padding: 3rem 0 2.6rem;
+  display: grid; gap: 2.2rem; align-items: start;
+  padding: 3rem 0 0;
 }
 @media (min-width: 900px) {
-  .top { grid-template-columns: minmax(300px, 0.85fr) 1.15fr; gap: 3rem; }
-  .lede { position: sticky; top: 1.5rem; }
+  .top { grid-template-columns: minmax(280px, 0.9fr) 1.1fr; gap: 3rem; align-items: center; }
 }
 .lede h1 { font-size: clamp(2rem, 3.6vw, 3rem); max-width: 14ch; }
 .lede-sub {
@@ -71,30 +70,30 @@ main { max-width: 1040px; margin: 0 auto; padding: 0 1.5rem 4rem; }
   max-width: 42ch; margin: 1.3rem 0 0;
 }
 
-/* ---------- the stage ---------- */
-.stage {
+/* ---------- the demo panel ---------- */
+.panel {
   border: 1px solid var(--rule-strong);
   background: var(--panel);
-  padding: 1.8rem;
+  padding: 1.6rem;
   box-shadow: 4px 4px 0 rgba(33,30,23,0.07);
 }
-.stage-head h2 { font-size: 1.55rem; }
-.stage-head p { color: var(--ink-soft); font-size: 0.98rem; max-width: 60ch; margin: 0.7rem 0 0; }
 
 /* scene: pot -> thief */
 .scene {
-  display: flex; align-items: stretch; gap: 1rem; margin: 1.6rem 0 1.4rem;
+  display: flex; align-items: stretch; gap: 1rem; margin: 0 0 0.9rem;
   flex-wrap: wrap;
 }
 .party {
   flex: 1 1 200px; border: 1px solid var(--rule); background: var(--paper);
   padding: 1rem 1.1rem; display: flex; flex-direction: column; gap: 0.6rem;
 }
-.party-label, .party-count {
-  font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 0.74rem;
-  color: var(--ink-soft); text-transform: uppercase; letter-spacing: 0.04em;
+.party-label {
+  font-family: "IBM Plex Serif", Georgia, serif; font-style: italic;
+  font-size: 0.88rem; color: var(--ink-soft);
 }
-.party-count { color: var(--ink); letter-spacing: 0; text-transform: none; font-size: 0.82rem; }
+.party-count {
+  font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 0.82rem; color: var(--ink);
+}
 .pot, .bag { display: flex; gap: 0.5rem; min-height: 46px; align-items: center; flex-wrap: wrap; }
 
 .coin {
@@ -117,8 +116,8 @@ main { max-width: 1040px; margin: 0 auto; padding: 0 1.5rem 4rem; }
   flex: 0 0 auto; padding: 0 0.2rem;
 }
 .scene-note {
-  font-family: "IBM Plex Mono", monospace; font-size: 0.72rem; color: var(--ink-soft);
-  text-transform: uppercase; letter-spacing: 0.04em; margin: 0 0 1.2rem;
+  font-family: "IBM Plex Serif", Georgia, serif; font-style: italic;
+  font-size: 0.86rem; color: var(--ink-soft); margin: 0 0 1.1rem;
 }
 
 /* controls */
@@ -137,11 +136,15 @@ main { max-width: 1040px; margin: 0 auto; padding: 0 1.5rem 4rem; }
 .btn-protected { border-color: var(--green); color: var(--green); }
 .btn-protected:hover { background: var(--green); color: var(--paper); }
 .run-state {
-  font-family: "IBM Plex Mono", monospace; font-size: 0.8rem; color: var(--ink-soft);
+  font-family: "IBM Plex Serif", Georgia, serif; font-style: italic;
+  font-size: 0.92rem; color: var(--ink-soft); margin: 0.9rem 0 0;
 }
 
+/* report (full width, under the hero) */
+.report { margin: 2.4rem 0 0; }
+
 /* ledger */
-.ledger { list-style: none; margin: 1.5rem 0 0; padding: 0; counter-reset: row; }
+.ledger { list-style: none; margin: 0; padding: 0; counter-reset: row; }
 .ledger li {
   display: grid; grid-template-columns: 1fr auto; gap: 0.4rem 1rem;
   padding: 1rem 0; border-top: 1px solid var(--rule); align-items: start;
@@ -159,8 +162,8 @@ main { max-width: 1040px; margin: 0 auto; padding: 0 1.5rem 4rem; }
 .dev { grid-column: 1 / 2; margin-top: 0.6rem; }
 .dev > summary {
   list-style: none; cursor: pointer; display: inline-block;
-  font-family: "IBM Plex Mono", monospace; font-size: 0.72rem; letter-spacing: 0.04em;
-  color: var(--ink-soft); text-transform: uppercase;
+  font-family: "IBM Plex Serif", Georgia, serif; font-style: italic; font-size: 0.86rem;
+  color: var(--ink-soft);
   border-bottom: 1px dotted var(--rule-strong); padding-bottom: 1px;
 }
 .dev > summary::-webkit-details-marker { display: none; }
@@ -189,8 +192,8 @@ main { max-width: 1040px; margin: 0 auto; padding: 0 1.5rem 4rem; }
 
 /* ---------- story strip ---------- */
 .story {
-  display: flex; gap: 1.6rem; align-items: baseline; margin: 3rem 0 0;
-  padding: 1.8rem 0; border-top: 2px solid var(--ink); border-bottom: 1px solid var(--rule);
+  display: flex; gap: 1.6rem; align-items: baseline; margin: 2.8rem 0 0;
+  padding: 1.8rem 0 2rem; border-top: 2px solid var(--ink);
   flex-wrap: wrap;
 }
 .story-fig {
@@ -216,7 +219,8 @@ main { max-width: 1040px; margin: 0 auto; padding: 0 1.5rem 4rem; }
 }
 
 /* ---------- folds ---------- */
-.fold { margin: 2.4rem 0 0; border-top: 1px solid var(--rule); }
+.folds { margin: 0; border-top: 1px solid var(--rule); }
+.fold { margin: 0; border-bottom: 1px solid var(--rule); }
 .fold > summary {
   list-style: none; cursor: pointer; display: flex; align-items: center;
   justify-content: space-between; padding: 1.2rem 0;
@@ -243,8 +247,8 @@ main { max-width: 1040px; margin: 0 auto; padding: 0 1.5rem 4rem; }
 
 /* test-your-app form */
 label[for="vk-input"] {
-  display: block; font-family: "IBM Plex Mono", monospace; font-size: 0.78rem;
-  color: var(--ink-soft); margin: 0.8rem 0 0.4rem; text-transform: uppercase; letter-spacing: 0.04em;
+  display: block; font-family: "IBM Plex Serif", Georgia, serif; font-style: italic;
+  font-size: 0.9rem; color: var(--ink-soft); margin: 0.9rem 0 0.4rem;
 }
 #vk-input {
   width: 100%; min-height: 110px; resize: vertical; padding: 0.8rem;
@@ -265,7 +269,7 @@ code {
 
 /* ---------- footer ---------- */
 footer {
-  max-width: 1040px; margin: 3.5rem auto 0; padding: 1.6rem 1.5rem 3rem;
+  max-width: 1040px; margin: 2.6rem auto 0; padding: 1.6rem 1.5rem 3rem;
   border-top: 2px solid var(--ink); color: var(--ink-soft); font-size: 0.9rem;
 }
 .foot-brand { font-weight: 700; color: var(--ink); font-size: 1.05rem; margin-bottom: 0.3rem; }
