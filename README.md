@@ -50,10 +50,24 @@ The "already went through" transactions that attack 1 replays (real, verifiable)
 - Protected: [`b78e8f1e…`](https://stellar.expert/explorer/testnet/tx/b78e8f1e7460a990001de9dc67b89402d31643b5d584cc0713e718694d8b67f0)
 - Broken: [`9e8e6ef2…`](https://stellar.expert/explorer/testnet/tx/9e8e6ef2ec80186ea87b37d3a0688be12127dd0c56e90561eb348b4dc5a20ffd)
 
-## How to run (Windows + VS Code)
+## How to run
 
-You only need **[Node.js 18+](https://nodejs.org)** to run the attacks against the deployed
-demo apps. (Rust and the Stellar CLI are only needed to rebuild or redeploy — see below.)
+**Quick start** (macOS, Linux or Windows; needs **[Node.js 18+](https://nodejs.org)**):
+
+```
+git clone https://github.com/kirahszn/heatshield
+cd heatshield
+npm install
+npm run attack:broken       # all three attacks: Got through
+npm run attack:protected    # all three attacks: Blocked
+```
+
+There are **no secrets or environment variables to set** — the attacks run read-only
+simulations against the already-deployed testnet contracts in `demo/addresses.json`.
+(Rust and the Stellar CLI are only needed to rebuild or redeploy — see below.) You can also
+just open the [live website](https://kirahszn.github.io/heatshield/) — nothing to install.
+
+### Step by step (Windows + VS Code)
 
 1. Install Node.js 18 or newer. In VS Code: **Terminal → New Terminal**.
 2. Clone and enter the project:
@@ -74,9 +88,6 @@ demo apps. (Rust and the Stellar CLI are only needed to rebuild or redeploy — 
    ```
    npm test
    ```
-
-There are no secrets or environment variables to set for the demo. The contract addresses
-live in `demo/addresses.json`.
 
 ### One-click website (no wallet, no setup)
 
