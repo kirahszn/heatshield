@@ -246,8 +246,10 @@ footer p { margin: 0; }
   .nav-links { flex: 1 1 100%; justify-content: space-between; gap: 0.5rem; }
   .nav-link { font-size: 0.72rem; letter-spacing: 0.04em; }
   #top, #demo, #record, #test, #onchain { scroll-margin-top: 108px; }
-  .scene { flex-direction: column; }
-  .party { padding: 0.9rem 1rem; }
+  .stage { padding: 1.2rem 1.1rem 1.4rem; }
+  /* stacked on phones: size each box to its content, not the 220px row basis */
+  .scene { flex-direction: column; gap: 0.7rem; }
+  .party { flex: 0 0 auto; padding: 0.9rem 1rem; }
   .pot, .bag { min-height: 44px; }
   .handoff { transform: rotate(90deg); align-self: center; }
   .btn { flex: 1 1 100%; }
