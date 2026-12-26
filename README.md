@@ -52,6 +52,17 @@ The "already went through" transactions that attack 1 replays (real, verifiable)
 - Protected: [`b78e8f1e…`](https://stellar.expert/explorer/testnet/tx/b78e8f1e7460a990001de9dc67b89402d31643b5d584cc0713e718694d8b67f0)
 - Broken: [`9e8e6ef2…`](https://stellar.expert/explorer/testnet/tx/9e8e6ef2ec80186ea87b37d3a0688be12127dd0c56e90561eb348b4dc5a20ffd)
 
+## Automatic record
+
+A scheduled GitHub Actions job ([`.github/workflows/record.yml`](.github/workflows/record.yml))
+runs the three thefts against both demo apps **about every hour** and appends the
+real outcome, with its time and a link to the job log, to the data-only
+[`record` branch](https://github.com/kirahszn/heatshield/tree/record)
+(`record.json`). It is a read-only simulation: nothing is submitted and no secret
+key is used. The website reads that file and shows the log, starting from zero
+(scheduled runs on GitHub often run late, so gaps show as gaps). The runs are
+visible on the [Actions tab](https://github.com/kirahszn/heatshield/actions).
+
 ## How to run
 
 **Quick start** (macOS, Linux or Windows; needs **[Node.js 18+](https://nodejs.org)**):
