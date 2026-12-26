@@ -103,6 +103,10 @@
         <summary><h2>Test your own app</h2><span class="fold-sign" aria-hidden="true"></span></summary>
         <div class="fold-body">
           <p>Paste your Groth16 verification key, the public <code>verification_key.json</code> from snarkjs. It is checked in your browser and nothing is uploaded. This check covers the third theft, the FoomCash mistake, and works for any Groth16 key.</p>
+          <p class="vk-eg">No key handy? Try one of ours:
+            <button id="vk-eg-good" class="link-btn" type="button">a finished key</button> or
+            <button id="vk-eg-bad" class="link-btn" type="button">an unfinished one</button>.
+          </p>
           <label for="vk-input">Verification key (JSON)</label>
           <textarea id="vk-input" placeholder='{ "protocol": "groth16", "curve": "bn128", "vk_gamma_2": [...], "vk_delta_2": [...], "IC": [...] }'></textarea>
           <button id="vk-check" class="btn btn-plain" type="button">Check the key</button>

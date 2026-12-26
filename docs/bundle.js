@@ -56727,6 +56727,12 @@ function renderVk(res) {
   box.innerHTML = `<div class="v-title">${res.title}</div><p>${res.body}</p>`;
 }
 $("#vk-check").addEventListener("click", () => renderVk(checkVk($("#vk-input").value)));
+function loadExample(vk) {
+  $("#vk-input").value = JSON.stringify(vk, null, 2);
+  renderVk(checkVk($("#vk-input").value));
+}
+$("#vk-eg-good").addEventListener("click", () => loadExample(finished_vk_default));
+$("#vk-eg-bad").addEventListener("click", () => loadExample(unfinished_vk_default));
 var RECORD_URL = "https://raw.githubusercontent.com/kirahszn/heatshield/record/record.json";
 var paidOf = (arr) => Array.isArray(arr) ? arr.filter((v) => v === VERDICT.GOT_THROUGH).length : null;
 var fmtTime = (iso) => {

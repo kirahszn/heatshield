@@ -1,6 +1,8 @@
 import { runAttacks, VERDICT } from "../../engine/src/engine.mjs";
 import { setupUnfinished } from "../../engine/src/encoding.mjs";
 import { buildContext, ADDRESSES } from "./browser-context.mjs";
+import finishedVk from "../../demo/proofs/finished.vk.json";
+import unfinishedVk from "../../demo/proofs/unfinished.vk.json";
 
 const $ = (s) => document.querySelector(s);
 const EXPLORER = ADDRESSES.explorer;            // …/contract/
@@ -172,6 +174,14 @@ function renderVk(res) {
   box.innerHTML = `<div class="v-title">${res.title}</div><p>${res.body}</p>`;
 }
 $("#vk-check").addEventListener("click", () => renderVk(checkVk($("#vk-input").value)));
+
+// Example keys so anyone can try the check without a key of their own.
+function loadExample(vk) {
+  $("#vk-input").value = JSON.stringify(vk, null, 2);
+  renderVk(checkVk($("#vk-input").value));
+}
+$("#vk-eg-good").addEventListener("click", () => loadExample(finishedVk));
+$("#vk-eg-bad").addEventListener("click", () => loadExample(unfinishedVk));
 
 // --- the automatic record (reads the real data from the "record" branch)
 const RECORD_URL = "https://raw.githubusercontent.com/kirahszn/heatshield/record/record.json";

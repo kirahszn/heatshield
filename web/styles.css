@@ -255,3 +255,11 @@ footer p { margin: 0; }
   .row-title .n { display: block; margin-bottom: 0.15rem; }
   .stamp { justify-self: start; margin-top: 0.3rem; }
 }
+
+.vk-eg { color: var(--ink-soft); font-size: 0.95rem; }
+.link-btn {
+  background: none; border: none; padding: 0; margin: 0; cursor: pointer;
+  font: inherit; color: var(--ember); font-weight: 700;
+  text-decoration: underline; text-underline-offset: 3px;
+}
+.link-btn:hover { color: var(--ember-dk); }
