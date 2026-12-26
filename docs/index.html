@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2 4 5v6c0 5 3.4 8.5 8 11 4.6-2.5 8-6 8-11V5z' fill='%23ff5d4d'/%3E%3C/svg%3E" />
-  <title>Heatshield — attack your zero-knowledge app before a thief does</title>
+  <title>Heatshield: attack your zero-knowledge app before a thief does</title>
   <meta name="description" content="Heatshield runs three known attacks against a Stellar zero-knowledge app, in simulation, and tells you which got through and how to fix them." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -39,9 +39,9 @@
   <header class="hero">
     <div class="wrap hero-grid">
       <div>
-        <span class="eyebrow">Zero-knowledge security · Stellar</span>
+        <span class="eyebrow">Zero-knowledge security on Stellar</span>
         <h1>Attack your zero-knowledge app <span class="accent">before a thief does.</span></h1>
-        <p class="sub">Heatshield runs three known attacks against a live Stellar app — all in simulation — and shows you which got through, why it matters, and the exact fix.</p>
+        <p class="sub">Three known attacks run against a live Stellar app, in simulation. You see which got through, and the exact fix.</p>
         <div class="hero-cta">
           <a class="btn btn-primary" href="#demo">Run the live demo</a>
           <a class="btn btn-ghost" href="#how">See how it works</a>
@@ -56,7 +56,7 @@
         <div class="eyebrow">The $2.26M lesson</div>
         <div class="big">$2.26M</div>
         <div class="label">drained from FoomCash, February 2026</div>
-        <p>One trusted-setup step was skipped, so forged proofs were accepted. Much was later returned by whitehats — but the bug is a one-line mistake any zero-knowledge app can make. Heatshield checks for exactly this. <a href="https://alpha.rekt.news/the-unfinished-proof" target="_blank" rel="noopener">Read the story →</a></p>
+        <p>One setup step was skipped, so forged proofs were accepted. It is a small mistake that many zero-knowledge apps can make. Heatshield checks for exactly it. <a href="https://alpha.rekt.news/the-unfinished-proof" target="_blank" rel="noopener">Read the story</a></p>
       </aside>
     </div>
   </header>
@@ -67,23 +67,23 @@
         <div class="section-head">
           <span class="eyebrow">How it works</span>
           <h2>Three attacks, every result honest</h2>
-          <p>Zero-knowledge apps let people prove something — "I'm allowed to withdraw" — without revealing their details. One developer mistake lets a thief cheat the proof. Heatshield simulates the three most common mistakes against a real contract. Every attack is read-only: nothing is stolen and nothing is sent to the network.</p>
+          <p>A zero-knowledge app lets someone prove they are allowed to withdraw without revealing their details. One mistake lets a thief cheat the proof. Every attack here is a read-only simulation. Nothing is stolen and nothing is sent to the network.</p>
         </div>
         <div class="attacks-grid">
           <div class="attack-tile">
             <div class="n">ATTACK 01</div>
             <h3>Use the same proof twice</h3>
-            <p>Replay a withdrawal that already went through. A safe app records spent proofs and refuses the second one.</p>
+            <p>Replay a withdrawal that already went through. A protected app records spent proofs and refuses the replay.</p>
           </div>
           <div class="attack-tile">
             <div class="n">ATTACK 02</div>
             <h3>Swap the receiver</h3>
-            <p>Take a valid, unused proof and redirect the payout to a thief. A safe app ties the recipient into the proof.</p>
+            <p>Take a valid, unused proof and redirect the payout to a thief. A protected app ties the recipient into the proof.</p>
           </div>
           <div class="attack-tile">
             <div class="n">ATTACK 03</div>
             <h3>Fake proof, unfinished setup</h3>
-            <p>The FoomCash mistake. If the trusted setup was left unfinished, Heatshield forges a proof with no real secret and tries it.</p>
+            <p>The FoomCash mistake. If the setup was left unfinished, Heatshield forges a proof with no real secret and tries it.</p>
           </div>
         </div>
       </div>
@@ -94,10 +94,10 @@
         <div class="section-head">
           <span class="eyebrow">Live demo</span>
           <h2>Press a button. Watch it happen.</h2>
-          <p>Two demo apps are deployed on Stellar testnet — the same withdrawal app, one built with three mistakes on purpose and one with the fixes. Each holds only a valueless demo token.</p>
+          <p>Two demo apps run on Stellar testnet: the same withdrawal app, one built with three mistakes and one with the fixes. Each holds only a valueless demo token.</p>
         </div>
         <div class="disclaimer-strip">
-          Everything runs from your browser as a read-only simulation. <b>Heatshield never says an app is "safe"</b> — it only reports on these three attacks, and it is not a full audit.
+          Everything runs in your browser as a read-only simulation. <b>Heatshield never says an app is "safe".</b> It reports on these three attacks only, and it is not a full audit.
         </div>
         <div class="target-toggle">
           <button class="target-btn broken" id="attack-broken">
@@ -130,7 +130,7 @@
         <div class="section-head">
           <span class="eyebrow">Test your own app</span>
           <h2>Check your verification key</h2>
-          <p>Attack 3 is the costliest and the easiest to check: paste your Groth16 verification key (the public <code>verification_key.json</code> from snarkjs) and Heatshield checks it for the FoomCash mistake and basic structure — entirely in your browser, nothing uploaded.</p>
+          <p>Paste your Groth16 verification key, the public <code>verification_key.json</code> from snarkjs. Heatshield checks it for the FoomCash mistake right in your browser. Nothing is uploaded.</p>
         </div>
         <div class="form-card">
           <label for="vk-input">Verification key (JSON)</label>
@@ -140,7 +140,7 @@
             <button class="btn btn-ghost" id="vk-sample">Load a flawed sample</button>
           </div>
           <div id="vk-result"></div>
-          <p class="form-note"><b>What this does and doesn't do.</b> The key check is generic — it works for any Groth16/BN254 app. The live replay and receiver-swap attacks above are built around apps shaped like our demo (a <code>withdraw</code> that takes a proof, a nullifier, a recipient field and a recipient); testing those against your own deployed app is available in the command-line tool. Heatshield checks these three attacks only and never certifies that an app is safe.</p>
+          <p class="form-note"><b>What this does.</b> The key check works for any Groth16 app. The two live attacks above are built for apps shaped like our demo, so the command line tool runs those against your own app. Heatshield checks three attacks only, and never certifies that an app is safe.</p>
         </div>
       </div>
     </section>
@@ -170,7 +170,7 @@
           </ul>
         </div>
       </div>
-      <p style="margin-top:26px">Simulation only · Groth16 on BN254 · demo apps hold a valueless token · Heatshield checks three attacks and is not an audit.</p>
+      <p style="margin-top:26px">Simulation only. The demo apps hold a valueless token. Heatshield checks three attacks and is not an audit.</p>
     </div>
   </footer>
 

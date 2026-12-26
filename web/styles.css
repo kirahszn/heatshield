@@ -1,4 +1,4 @@
-/* Heatshield — visual system */
+/* Heatshield visual system */
 :root {
   --bg: #0a0d14;
   --bg-2: #0e1320;
@@ -80,7 +80,7 @@ h1, h2, h3 { font-family: var(--font-display); font-weight: 700; letter-spacing:
 .btn:disabled { opacity: .5; cursor: wait; }
 
 /* ---------- hero ---------- */
-.hero { padding: 72px 0 36px; }
+.hero { padding: 84px 0 56px; }
 .hero-grid { display: grid; grid-template-columns: 1.3fr .9fr; gap: 40px; align-items: center; }
 .hero h1 { font-size: clamp(2.3rem, 5.2vw, 3.6rem); }
 .hero h1 .accent { background: var(--ember-grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
@@ -102,14 +102,14 @@ h1, h2, h3 { font-family: var(--font-display); font-weight: 700; letter-spacing:
 @media (max-width: 860px) { .hero-grid { grid-template-columns: 1fr; gap: 26px; } .hero { padding: 48px 0 24px; } }
 
 /* ---------- sections ---------- */
-section { padding: 52px 0; border-top: 1px solid var(--line); }
-.section-head { margin-bottom: 26px; }
-.section-head h2 { font-size: clamp(1.6rem, 3.4vw, 2.1rem); margin-top: 8px; }
-.section-head p { color: var(--text-dim); margin: 10px 0 0; max-width: 60ch; }
+section { padding: 76px 0; border-top: 1px solid var(--line); }
+.section-head { margin-bottom: 38px; max-width: 48ch; }
+.section-head h2 { font-size: clamp(1.6rem, 3.4vw, 2.1rem); margin-top: 10px; }
+.section-head p { color: var(--text-dim); margin: 14px 0 0; max-width: 54ch; }
 
 /* three attacks explainer */
-.attacks-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
-.attack-tile { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; }
+.attacks-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+.attack-tile { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 24px; }
 .attack-tile .n { font-family: var(--font-display); color: var(--ember-1); font-weight: 700; font-size: .85rem; letter-spacing: .1em; }
 .attack-tile h3 { font-size: 1.12rem; margin: 10px 0 8px; }
 .attack-tile p { color: var(--text-dim); font-size: .93rem; margin: 0; }
@@ -132,7 +132,7 @@ section { padding: 52px 0; border-top: 1px solid var(--line); }
 #run-status { color: var(--muted); font-size: .9rem; margin: 18px 0 12px; min-height: 1.2em; }
 #run-status a { color: var(--cool); }
 
-.steps { display: grid; gap: 14px; }
+.steps { display: grid; gap: 18px; }
 .card {
   background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
   padding: 0; overflow: hidden; opacity: 0; transform: translateY(8px);
