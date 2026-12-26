@@ -47,23 +47,23 @@ h1, h2 { margin: 0; letter-spacing: -0.025em; line-height: 1.02; }
 main { max-width: 1080px; margin: 0 auto; padding: 0 1.5rem 4rem; }
 
 /* ---------- hero ---------- */
-.hero { padding: 3.6rem 0 2.8rem; }
+.hero { padding: 2.4rem 0 1.8rem; }
 .hero h1 {
   font-weight: 900; font-size: clamp(2.7rem, 7.4vw, 5.6rem);
   max-width: 15ch; letter-spacing: -0.035em;
 }
 .hero h1 .accent { color: var(--ember); }
 .hero-sub {
-  margin: 1.6rem 0 0; font-size: clamp(1.1rem, 1.7vw, 1.3rem);
+  margin: 1.2rem 0 0; font-size: clamp(1.1rem, 1.7vw, 1.3rem);
   color: var(--ink-soft); max-width: 54ch; font-weight: 400;
 }
 
 /* ---------- dark demo stage ---------- */
 .stage {
   background: var(--stage); color: #fff; border-radius: 18px;
-  padding: 2rem 2rem 2.2rem; box-shadow: 0 24px 50px -24px rgba(23,18,15,0.55);
+  padding: 1.5rem 2rem 2rem; box-shadow: 0 24px 50px -24px rgba(23,18,15,0.55);
 }
-.stage-top { display: flex; align-items: baseline; gap: 0.9rem; flex-wrap: wrap; margin-bottom: 1.5rem; }
+.stage-top { display: flex; align-items: baseline; gap: 0.9rem; flex-wrap: wrap; margin-bottom: 1.15rem; }
 .stage-kicker {
   font-weight: 800; font-size: 0.82rem; letter-spacing: 0.14em; text-transform: uppercase;
   color: #fff; background: var(--ember); padding: 0.28rem 0.6rem; border-radius: 5px;
@@ -73,11 +73,11 @@ main { max-width: 1080px; margin: 0 auto; padding: 0 1.5rem 4rem; }
 .scene { display: flex; align-items: stretch; gap: 1.1rem; flex-wrap: wrap; }
 .party {
   flex: 1 1 220px; border: 1px solid var(--stage-ln); background: var(--stage-2);
-  border-radius: 12px; padding: 1.2rem 1.3rem; display: flex; flex-direction: column; gap: 0.75rem;
+  border-radius: 12px; padding: 1rem 1.2rem; display: flex; flex-direction: column; gap: 0.6rem;
 }
 .party-label { color: var(--stage-tx); font-size: 0.9rem; font-weight: 500; }
 .party-count { color: #fff; font-size: 0.95rem; font-weight: 700; }
-.pot, .bag { display: flex; gap: 0.6rem; min-height: 58px; align-items: center; flex-wrap: wrap; }
+.pot, .bag { display: flex; gap: 0.6rem; min-height: 50px; align-items: center; flex-wrap: wrap; }
 
 .coin {
   width: 54px; height: 54px; border-radius: 50%;
@@ -150,6 +150,22 @@ main { max-width: 1080px; margin: 0 auto; padding: 0 1.5rem 4rem; }
   font-size: 0.92rem; color: var(--ink-soft); max-width: 60ch;
 }
 
+/* ---------- the automatic record ---------- */
+.record { margin: 2.8rem 0 0; }
+.record-head h2 { font-size: 1.5rem; font-weight: 800; }
+.record-head p { color: var(--ink-soft); max-width: 62ch; margin: 0.5rem 0 1.1rem; }
+.record-list { list-style: none; margin: 0; padding: 0; }
+.record-list li {
+  display: flex; align-items: baseline; gap: 0.6rem 1.2rem; flex-wrap: wrap;
+  padding: 0.85rem 0; border-top: 1px solid var(--rule); font-size: 0.96rem;
+}
+.record-list li:first-child { border-top: 2px solid var(--ink); }
+.rec-time { font-weight: 700; min-width: 12ch; }
+.rec-out { color: var(--ink-soft); flex: 1 1 auto; }
+.rec-fail { color: var(--ember); font-weight: 600; }
+.record-note { color: var(--ink-soft); }
+.record-list li a { font-weight: 600; }
+
 /* ---------- story ---------- */
 .story {
   display: flex; gap: 1.8rem; align-items: baseline; flex-wrap: wrap;
@@ -211,8 +227,11 @@ footer p { margin: 0; }
 
 @media (max-width: 620px) {
   .scene { flex-direction: column; }
+  .party { padding: 0.9rem 1rem; }
+  .pot, .bag { min-height: 44px; }
   .handoff { transform: rotate(90deg); align-self: center; }
   .btn { flex: 1 1 100%; }
   .ledger li { grid-template-columns: 1fr; }
+  .row-title .n { display: block; margin-bottom: 0.15rem; }
   .stamp { justify-self: start; margin-top: 0.3rem; }
 }
