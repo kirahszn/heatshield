@@ -1,0 +1,63 @@
+name: Hourly theft record
+
+# Runs the existing Heatshield engine against both demo apps on a schedule and
+# appends the real outcome (with its time and a link to this job log) to the
+# "record" branch. Simulation only: nothing is submitted, no secret key is used.
+#
+# Scheduled runs are best-effort and often late, so the site says "about every
+# hour" and shows any gaps as gaps.
+
+on:
+  schedule:
+    - cron: "11 * * * *"      # about every hour (GitHub may run it late)
+  workflow_dispatch: {}        # allow a manual run too
+
+permissions:
+  contents: write              # push the appended record to the "record" branch
+
+concurrency:
+  group: heatshield-record
+  cancel-in-progress: false
+
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install dependencies
+        run: npm install --omit=dev --no-audit --no-fund
+
+      - name: Run the three thefts against both apps
+        env:
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: node scripts/record-run.mjs > entry.json
+
+      - name: Append the record to the "record" branch
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          git config --global user.name "heatshield record bot"
+          git config --global user.email "noreply@github.com"
+          tmp="$(mktemp -d)"
+          git clone --depth 1 --branch record \
+            "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "$tmp"
+          node -e '
+            const fs = require("fs");
+            const file = process.argv[1];
+            const entry = JSON.parse(fs.readFileSync(process.argv[2], "utf8"));
+            const arr = JSON.parse(fs.readFileSync(file, "utf8"));
+            arr.push(entry);
+            fs.writeFileSync(file, JSON.stringify(arr) + "\n");
+          ' "$tmp/record.json" entry.json
+          cd "$tmp"
+          git add record.json
+          git commit -m "record: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          git push origin record
