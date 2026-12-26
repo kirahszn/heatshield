@@ -56578,10 +56578,22 @@ var STAMP = {
   [VERDICT.BLOCKED]: { cls: "refused", text: "Refused" },
   [VERDICT.COULDNT_TELL]: { cls: "unclear", text: "No clear result" }
 };
-var PLAIN_RESULT = {
-  [VERDICT.GOT_THROUGH]: "The app paid the thief.",
-  [VERDICT.BLOCKED]: "The app refused.",
-  [VERDICT.COULDNT_TELL]: "The attempt didn't give a clear answer."
+var PLAIN = {
+  1: {
+    [VERDICT.GOT_THROUGH]: "The app paid out a withdrawal it had already paid once.",
+    [VERDICT.BLOCKED]: "The app saw the repeat and refused.",
+    [VERDICT.COULDNT_TELL]: "The repeat did not give a clear answer."
+  },
+  2: {
+    [VERDICT.GOT_THROUGH]: "The app let the thief collect someone else's withdrawal.",
+    [VERDICT.BLOCKED]: "The app checked who the money was for and refused.",
+    [VERDICT.COULDNT_TELL]: "The redirect did not give a clear answer."
+  },
+  3: {
+    [VERDICT.GOT_THROUGH]: "The app accepted a made-up proof, because it had skipped a setup step.",
+    [VERDICT.BLOCKED]: "The app had finished its setup, so the made-up proof was rejected.",
+    [VERDICT.COULDNT_TELL]: "The made-up proof did not give a clear answer."
+  }
 };
 var coins = [...document.querySelectorAll("#pot .coin")];
 var bag = $("#bag");
@@ -56609,28 +56621,36 @@ function pendingRow(id) {
   const t = THEFT[id];
   return `<li class="pending" id="row-${id}">
     <div class="row-title"><span class="n">${ORDINAL[id]}</span>${t.title}</div>
-    <span class="stamp unclear">waiting</span>
-    <div class="row-detail">${t.line}</div>
+    <span class="stamp unclear">not run yet</span>
+    <div class="row-plain">${t.line}</div>
   </li>`;
+}
+function renderPending() {
+  $("#ledger").innerHTML = [1, 2, 3].map(pendingRow).join("");
 }
 function fillRow(r) {
   const li = $(`#row-${r.id}`);
   if (!li) return;
   const s = STAMP[r.verdict];
   li.classList.remove("pending");
-  const fix = r.verdict === VERDICT.GOT_THROUGH ? `<div class="row-fix"><b>Fix</b> ${r.fix}</div>` : "";
+  const dev = `
+    <details class="dev">
+      <summary>For developers</summary>
+      <p>${r.detail}</p>
+      ${r.verdict === VERDICT.GOT_THROUGH ? `<p><b>Fix.</b> ${r.fix}</p>` : ""}
+    </details>`;
   li.innerHTML = `
     <div class="row-title"><span class="n">${ORDINAL[r.id]}</span>${THEFT[r.id].title}</div>
     <span class="stamp ${s.cls}">${s.text}</span>
-    <div class="row-detail"><b>${PLAIN_RESULT[r.verdict]}</b> ${r.detail}</div>
-    ${fix}`;
+    <div class="row-plain">${PLAIN[r.id][r.verdict]}</div>
+    ${dev}`;
 }
 async function run(which) {
   const broken = which !== "protected";
   resetScene();
   document.querySelectorAll(".btn[id^=run-]").forEach((b) => b.disabled = true);
   $("#run-state").textContent = `Running three thefts on the ${broken ? "broken" : "protected"} app, simulated on Stellar testnet\u2026`;
-  $("#ledger").innerHTML = [1, 2, 3].map(pendingRow).join("");
+  renderPending();
   try {
     await runAttacks(buildContext(which), {
       onStart: () => {
@@ -56649,6 +56669,7 @@ async function run(which) {
 }
 $("#run-broken").addEventListener("click", () => run("broken"));
 $("#run-protected").addEventListener("click", () => run("protected"));
+renderPending();
 $("#chain-list").innerHTML = [
   ["Broken app", ADDRESSES.brokenApp, EXPLORER],
   ["Protected app", ADDRESSES.protectedApp, EXPLORER],

@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Heatshield — try three real thefts on a withdrawal app</title>
-  <meta name="description" content="Some apps let you withdraw money privately by proving you are allowed to. One mistake lets a thief take it. Heatshield tries three real thefts and shows which ones work." />
+  <title>Heatshield — we try to rob your app before a thief does</title>
+  <meta name="description" content="Some apps let people withdraw money privately by proving they are allowed to. One mistake lets a thief take it. Heatshield runs three real thefts and shows which ones work." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Serif:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -17,61 +17,55 @@
   </header>
 
   <main>
-    <section class="lede">
-      <h1>Some apps let you take out money privately, just by proving you are allowed to.</h1>
-      <p class="lede-sub">One small mistake lets a thief take that money instead. Heatshield tries three real thefts on an app and shows you which ones work.</p>
-    </section>
-
-    <section class="stage" id="demo">
-      <div class="stage-head">
-        <h2>Rob an app and watch what happens</h2>
-        <p>Pick an app below. Heatshield runs the same three thefts against it and fills in the report, line by line. Each run is a simulation on Stellar testnet. The coins are demo tokens with no real value, and nothing is ever actually moved.</p>
+    <section class="top">
+      <div class="lede">
+        <h1>We try to rob your app before a thief does.</h1>
+        <p class="lede-sub">Some apps let people take out money privately, by proving they are allowed to. One small mistake lets a thief take it instead. Heatshield runs three real thefts on the app and shows you which ones work.</p>
       </div>
 
-      <div class="scene">
-        <div class="party party-app">
-          <div class="party-label">The app holds</div>
-          <div class="pot" id="pot">
-            <span class="coin" data-slot="0"></span>
-            <span class="coin" data-slot="1"></span>
-            <span class="coin" data-slot="2"></span>
+      <div class="stage" id="demo">
+        <div class="stage-head">
+          <h2>Rob an app and watch</h2>
+          <p>Pick an app. The coins are demo tokens with no value, and every run is a simulation on Stellar testnet.</p>
+        </div>
+
+        <div class="scene">
+          <div class="party party-app">
+            <div class="party-label">The app holds</div>
+            <div class="pot" id="pot">
+              <span class="coin" data-slot="0"></span>
+              <span class="coin" data-slot="1"></span>
+              <span class="coin" data-slot="2"></span>
+            </div>
+            <div class="party-count" id="pot-count">3 demo payouts</div>
           </div>
-          <div class="party-count" id="pot-count">3 demo payouts</div>
+          <div class="handoff" id="handoff" aria-hidden="true">&#8594;</div>
+          <div class="party party-thief">
+            <div class="party-label">The thief took</div>
+            <div class="bag" id="bag"></div>
+            <div class="party-count" id="bag-count">nothing yet</div>
+          </div>
         </div>
-        <div class="handoff" id="handoff" aria-hidden="true">&#8594;</div>
-        <div class="party party-thief">
-          <div class="party-label">The thief took</div>
-          <div class="bag" id="bag"></div>
-          <div class="party-count" id="bag-count">nothing yet</div>
+        <p class="scene-note">A simulation. No real tokens move.</p>
+
+        <div class="controls">
+          <button id="run-broken" class="btn btn-broken" type="button">Rob the broken app</button>
+          <button id="run-protected" class="btn btn-protected" type="button">Rob the protected app</button>
         </div>
+        <p class="run-state" id="run-state" role="status">Three thefts, waiting to run.</p>
+
+        <ol class="ledger" id="ledger"></ol>
+
+        <p class="stage-note">Heatshield never submits a transaction and never calls an app &ldquo;safe&rdquo;. It checks these three thefts only.</p>
       </div>
-
-      <div class="controls">
-        <button id="run-broken" class="btn btn-broken" type="button">Rob the broken app</button>
-        <button id="run-protected" class="btn btn-protected" type="button">Rob the protected app</button>
-        <span class="run-state" id="run-state" role="status"></span>
-      </div>
-
-      <ol class="ledger" id="ledger"></ol>
-
-      <p class="stage-note">Heatshield never submits a transaction and never calls an app &ldquo;safe&rdquo;. It checks these three thefts only, on a read&#8209;only simulation, and reports what it actually saw.</p>
     </section>
 
     <section class="story">
       <div class="story-fig">$2.26M</div>
       <div class="story-body">
         <h2>This is not hypothetical</h2>
-        <p>In February 2026 a withdrawal app called FoomCash lost about $2.26M, and about $1.84M was later returned. It happened on Ethereum and Base, not Stellar, when one setup step was skipped. The third theft below checks for that exact mistake. <a href="https://alpha.rekt.news/the-unfinished-proof" target="_blank" rel="noopener">Read what happened</a>.</p>
+        <p>In February 2026 a withdrawal app called FoomCash lost about $2.26M, and about $1.84M was later returned. It happened on Ethereum and Base, not Stellar, when one setup step was skipped. The third theft checks for that exact mistake. <a href="https://alpha.rekt.news/the-unfinished-proof" target="_blank" rel="noopener">Read what happened</a>.</p>
       </div>
-    </section>
-
-    <section class="plain" id="how">
-      <h2>What the three thefts are</h2>
-      <ul class="plain-list">
-        <li><b>Use a proof twice.</b> Take a withdrawal that already paid out and send it again. A protected app remembers what it has paid and refuses.</li>
-        <li><b>Send the money elsewhere.</b> Take a valid withdrawal meant for one person and point the payout at the thief. A protected app ties the receiver into the proof.</li>
-        <li><b>Forge a proof from nothing.</b> Invent a proof with no real secret. This only works when the app skipped a setup step, the FoomCash mistake. A protected app finished that step.</li>
-      </ul>
     </section>
 
     <details class="fold" id="onchain">
