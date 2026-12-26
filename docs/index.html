@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Heatshield — we try to rob your app before a thief does</title>
-  <meta name="description" content="Some apps let people withdraw money privately by proving they are allowed to. One mistake lets a thief take it. Heatshield runs three real thefts and shows which ones work." />
+  <title>Heatshield — we test your app before someone steals from it</title>
+  <meta name="description" content="Some apps let people withdraw money privately by proving they are allowed to. One mistake lets an attacker take it. Heatshield runs three real attacks and shows which ones work." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
@@ -32,8 +32,8 @@
 
   <main id="top">
     <section class="hero">
-      <h1>We try to rob your app <span class="accent">before a thief does.</span></h1>
-      <p class="hero-sub">Some apps let people take out money privately, by proving they are allowed to. One small mistake lets a thief take it instead. Heatshield runs three real thefts on the app and shows you which ones work.</p>
+      <h1>We test your app <span class="accent">before someone steals from it.</span></h1>
+      <p class="hero-sub">Some apps let people take out money privately, by proving they are allowed to. One small mistake lets an attacker take it instead. Heatshield runs three real attacks on the app and shows you which ones work.</p>
     </section>
 
     <section class="stage" id="demo">
@@ -55,29 +55,29 @@
         <div class="handoff" id="handoff" aria-hidden="true">
           <svg viewBox="0 0 48 24" aria-hidden="true"><path d="M2 12h40 M34 4l9 8-9 8" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </div>
-        <div class="party party-thief">
-          <div class="party-label">The thief took</div>
+        <div class="party party-attacker">
+          <div class="party-label">The attacker took</div>
           <div class="bag" id="bag"></div>
           <div class="party-count" id="bag-count">nothing yet</div>
         </div>
       </div>
 
       <div class="controls">
-        <button id="run-broken" class="btn btn-broken" type="button">Rob the broken app</button>
-        <button id="run-protected" class="btn btn-protected" type="button">Rob the protected app</button>
+        <button id="run-broken" class="btn btn-broken" type="button">Test the broken app</button>
+        <button id="run-protected" class="btn btn-protected" type="button">Test the protected app</button>
       </div>
       <p class="run-state" id="run-state" role="status">Pick an app to start.</p>
     </section>
 
-    <section class="report" aria-label="Theft report">
+    <section class="report" aria-label="Attack report">
       <ol class="ledger" id="ledger"></ol>
-      <p class="stage-note">Heatshield never submits a transaction and never calls an app &ldquo;safe&rdquo;. It checks these three thefts only.</p>
+      <p class="stage-note">Heatshield never submits a transaction and never calls an app &ldquo;safe&rdquo;. It checks these three attacks only.</p>
     </section>
 
     <section class="record" id="record">
       <div class="record-head">
         <h2>The record</h2>
-        <p>About every hour, Heatshield runs the three thefts against both demo apps on its own and logs the real result here. Nothing is backfilled, and each entry links to its public job log.</p>
+        <p>About every hour, Heatshield runs the three attacks against both demo apps on its own and logs the real result here. Nothing is backfilled, and each entry links to its public job log.</p>
       </div>
       <ol class="record-list" id="record-list"><li class="record-note">Loading the record&hellip;</li></ol>
     </section>
@@ -86,7 +86,7 @@
       <div class="story-fig">$2.26M</div>
       <div class="story-body">
         <h2>This is not hypothetical</h2>
-        <p>In February 2026 a withdrawal app called FoomCash lost about $2.26M, and about $1.84M was later returned. It happened on Ethereum and Base, not Stellar, when one setup step was skipped. The third theft checks for that exact mistake. <a href="https://alpha.rekt.news/the-unfinished-proof" target="_blank" rel="noopener">Read what happened</a>.</p>
+        <p>In February 2026 a withdrawal app called FoomCash lost about $2.26M, and about $1.84M was later returned. It happened on Ethereum and Base, not Stellar, when one setup step was skipped. The third attack checks for that exact mistake. <a href="https://alpha.rekt.news/the-unfinished-proof" target="_blank" rel="noopener">Read what happened</a>.</p>
       </div>
     </section>
 
@@ -102,7 +102,7 @@
       <details class="fold" id="test">
         <summary><h2>Test your own app</h2><span class="fold-sign" aria-hidden="true"></span></summary>
         <div class="fold-body">
-          <p>Paste your Groth16 verification key, the public <code>verification_key.json</code> from snarkjs. It is checked in your browser and nothing is uploaded. This check covers the third theft, the FoomCash mistake, and works for any Groth16 key.</p>
+          <p>Paste your Groth16 verification key, the public <code>verification_key.json</code> from snarkjs. It is checked in your browser and nothing is uploaded. This check covers the third attack, the FoomCash mistake, and works for any Groth16 key.</p>
           <p class="vk-eg">No key handy? Try one of ours:
             <button id="vk-eg-good" class="link-btn" type="button">a finished key</button> or
             <button id="vk-eg-bad" class="link-btn" type="button">an unfinished one</button>.

@@ -12,10 +12,10 @@ const short = (id) => `${id.slice(0, 6)}…${id.slice(-4)}`;
 // Plain-language version of each theft, shown in the report.
 const THEFT = {
   1: { title: "Use a proof twice",       line: "Take a withdrawal that already paid out and send it again." },
-  2: { title: "Send the money elsewhere", line: "Take a valid withdrawal and point the payout at the thief." },
+  2: { title: "Send the money elsewhere", line: "Take a valid withdrawal and point the payout at the attacker." },
   3: { title: "Forge a proof from nothing", line: "Invent a proof with no real secret and try to withdraw with it." },
 };
-const ORDINAL = { 1: "First theft", 2: "Second theft", 3: "Third theft" };
+const ORDINAL = { 1: "First attack", 2: "Second attack", 3: "Third attack" };
 
 const STAMP = {
   [VERDICT.GOT_THROUGH]: { cls: "paid",    text: "Paid out" },
@@ -31,7 +31,7 @@ const PLAIN = {
     [VERDICT.COULDNT_TELL]:"The repeat did not give a clear answer.",
   },
   2: {
-    [VERDICT.GOT_THROUGH]: "The app let the thief collect someone else's withdrawal.",
+    [VERDICT.GOT_THROUGH]: "The app let an attacker collect someone else's withdrawal.",
     [VERDICT.BLOCKED]:     "The app checked who the money was for and refused.",
     [VERDICT.COULDNT_TELL]:"The redirect did not give a clear answer.",
   },
@@ -101,10 +101,10 @@ function summarise(results) {
   const paid = results.filter((r) => r.verdict === VERDICT.GOT_THROUGH).length;
   const blocked = results.filter((r) => r.verdict === VERDICT.BLOCKED).length;
   const unclear = 3 - paid - blocked;
-  if (paid === 3) return "All three thefts worked. The app was emptied.";
-  if (blocked === 3) return "All three thefts were blocked. The pot is untouched.";
+  if (paid === 3) return "All three attacks worked. The app was emptied.";
+  if (blocked === 3) return "All three attacks were blocked. The pot is untouched.";
   const parts = [];
-  parts.push(`${paid} of 3 thefts worked`);
+  parts.push(`${paid} of 3 attacks worked`);
   if (blocked) parts.push(`${blocked} blocked`);
   if (unclear) parts.push(`${unclear} with no clear result`);
   return parts.join(", ") + ".";
@@ -114,7 +114,7 @@ async function run(which) {
   const broken = which !== "protected";
   resetScene();
   document.querySelectorAll(".btn[id^=run-]").forEach((b) => (b.disabled = true));
-  $("#run-state").textContent = `Running three thefts on the ${broken ? "broken" : "protected"} app, simulated on Stellar testnet…`;
+  $("#run-state").textContent = `Running three attacks on the ${broken ? "broken" : "protected"} app, simulated on Stellar testnet…`;
   renderPending();
   try {
     const results = await runAttacks(buildContext(which), {
@@ -166,7 +166,7 @@ function checkVk(raw) {
   const notes = ["gamma and delta differ, so the key is not open to the FoomCash forgery."];
   if (vk.curve) notes.push(`Curve: ${vk.curve}.`);
   if (Array.isArray(vk.IC)) notes.push(`Public inputs: ${vk.IC.length - 1}.`);
-  return { ok: true, title: "No sign of the FoomCash mistake", body: notes.join(" ") + " This checks the third theft only." };
+  return { ok: true, title: "No sign of the FoomCash mistake", body: notes.join(" ") + " This checks the third attack only." };
 }
 function renderVk(res) {
   const box = $("#vk-result");
