@@ -145,9 +145,11 @@ npm run seed        # submit the "already went through" withdrawals
 
 ## Honest limits (still unproven)
 
-- The "test your own app" form is expected to work on apps built like these demos (a
-  withdrawal function taking a Groth16/BN254 proof, a nullifier, a recipient field and a
-  recipient). It may not fit apps shaped differently.
+- The browser "test your own app" check reads your Groth16 verification key and works for
+  **any** Groth16/BN254 key: it checks attack 3 only (the unfinished-setup `gamma == delta`
+  flaw). Running attacks 1 and 2 against your own contract (the command-line tool) expects
+  an app shaped like these demos (a withdrawal function taking a proof, a nullifier and a
+  recipient), and may not fit apps shaped differently.
 - Telling "Blocked" from "Couldn't tell" relies on the app returning a clear error; an app
   that fails opaquely will read as "Couldn't tell".
 - Heatshield checks exactly these three attacks. It is not an audit and does not certify
