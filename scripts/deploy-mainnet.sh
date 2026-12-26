@@ -13,26 +13,27 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 set -a; . .secrets/mainnet.env; set +a
 
-PASS="Public Global Stellar Network ; September 2015"
+# pass network via env vars (the passphrase has spaces and a ';', which break as flags)
 RPC="https://mainnet.sorobanrpc.com"
-NET="--rpc-url $RPC --network-passphrase $PASS"
+export STELLAR_RPC_URL="$RPC"
+export STELLAR_NETWORK_PASSPHRASE="Public Global Stellar Network ; September 2015"
+NET=""
 
-# import keys into the CLI keystore without echoing secrets
-printf '%s' "$MAINNET_DEPLOYER_SECRET" | stellar keys add hs-mainnet       --secret-key 2>/dev/null || true
-printf '%s' "$MAINNET_THIEF_SECRET"    | stellar keys add hs-mainnet-thief --secret-key 2>/dev/null || true
-SRC="--source hs-mainnet"
+# the CLI accepts a raw secret key as --source (no keystore import / no prompt)
+SRC="--source $MAINNET_DEPLOYER_SECRET"
+TSRC="--source $MAINNET_THIEF_SECRET"
 D="$MAINNET_DEPLOYER_PUBLIC"; T="$MAINNET_THIEF_PUBLIC"
 ROOT=$(cat build/root.txt)
 
 echo "Creating + funding the thief account (1.6 XLM)…"
-stellar tx new create-account --destination "$T" --starting-balance 16000000 $NET $SRC 2>/dev/null \
+stellar tx new create-account --destination "$T" --starting-balance 16000000 $NET $SRC \
   || echo "  (thief account may already exist — continuing)"
 
 echo "Deploying valueless demo token (asset DEMO)…"
 TOKEN=$(stellar contract asset deploy --asset "DEMO:$D" $NET $SRC | tail -1)
 echo "  token=$TOKEN"
 echo "Thief trustline to DEMO…"
-stellar tx new change-trust --line "DEMO:$D" --source hs-mainnet-thief $NET >/dev/null 2>&1 || true
+stellar tx new change-trust --line "DEMO:$D" $NET $TSRC >/dev/null 2>&1 || true
 
 cfg(){ node -e '
   import("./engine/src/encoding.mjs").then(m=>{const fs=require("fs");
