@@ -95,8 +95,8 @@ $("#chain-list").innerHTML = [
 ].map(([k, id, base]) => `
   <div class="chain-row">
     <span class="k">${k}</span>
-    <code>${id}</code>
-    <a class="go" href="${base}${id}" target="_blank" rel="noopener">Open on stellar.expert →</a>
+    <code>${short(id)}</code>
+    <a class="go" href="${base}${id}" target="_blank" rel="noopener">Open on stellar.expert</a>
   </div>`).join("");
 
 // --- verification-key checker (generic, client-side)
@@ -126,7 +126,7 @@ function checkVk(raw) {
   return {
     ok: true,
     title: "No sign of the FoomCash mistake",
-    body: notes.join(" ") + " This checks attack 3 only. It is not a full audit, and Heatshield never certifies that an app is safe.",
+    body: notes.join(" ") + " This checks attack 3 only.",
   };
 }
 function renderVk(res) {

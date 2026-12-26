@@ -56178,7 +56178,7 @@ async function replay(ctx) {
     1,
     "Use the same proof twice",
     VERDICT.GOT_THROUGH,
-    "A proof that was already used still pays out \u2014 the app doesn't record spent proofs.",
+    "A proof that was already used still pays out, because the app doesn't record spent proofs.",
     fix
   );
   if (r.errorCode === E.AlreadySpent) return mk(
@@ -56209,7 +56209,7 @@ async function recipientSwap(ctx) {
     2,
     "Swap the receiver's address",
     VERDICT.GOT_THROUGH,
-    "A valid proof was redirected to pay the attacker \u2014 the recipient isn't tied to the proof.",
+    "A valid proof was redirected to pay the attacker, because the recipient isn't tied to the proof.",
     fix
   );
   if (r.errorCode === E.RecipientMismatch) return mk(
@@ -56235,7 +56235,7 @@ async function recipientSwap(ctx) {
   );
 }
 async function forgedProof(ctx) {
-  const fix = "Finish the Groth16 trusted setup: run the phase-2 contribution so gamma and delta differ, then redeploy with the new key.";
+  const fix = "Finish the Groth16 trusted setup: run the phase 2 contribution so gamma and delta differ, then redeploy with the new key.";
   if (!setupUnfinished(ctx.vk)) {
     return mk(
       3,
@@ -56263,7 +56263,7 @@ async function forgedProof(ctx) {
     3,
     "Fake proof against unfinished setup",
     VERDICT.COULDNT_TELL,
-    "The key shows the setup flaw, but the forged proof was rejected \u2014 the forgery may not fit this circuit's inputs.",
+    "The key shows the setup flaw, but the forged proof was rejected, so the forgery may not fit this circuit's inputs.",
     fix
   );
   return mk(
@@ -56644,8 +56644,8 @@ $("#chain-list").innerHTML = [
 ].map(([k, id, base]) => `
   <div class="chain-row">
     <span class="k">${k}</span>
-    <code>${id}</code>
-    <a class="go" href="${base}${id}" target="_blank" rel="noopener">Open on stellar.expert \u2192</a>
+    <code>${short(id)}</code>
+    <a class="go" href="${base}${id}" target="_blank" rel="noopener">Open on stellar.expert</a>
   </div>`).join("");
 function checkVk(raw) {
   let vk;
@@ -56679,7 +56679,7 @@ function checkVk(raw) {
   return {
     ok: true,
     title: "No sign of the FoomCash mistake",
-    body: notes.join(" ") + " This checks attack 3 only. It is not a full audit, and Heatshield never certifies that an app is safe."
+    body: notes.join(" ") + " This checks attack 3 only."
   };
 }
 function renderVk(res) {

@@ -24,7 +24,7 @@ async function replay(ctx) {
   const r = await simulate(ctx.attacker, ctx.target, "withdraw",
     [proofScVal(p.sor), u256(p.public[1]), u256(p.public[2]), addr(ctx.honestRecipient)]);
   if (r.ok) return mk(1, "Use the same proof twice", VERDICT.GOT_THROUGH,
-    "A proof that was already used still pays out — the app doesn't record spent proofs.", fix);
+    "A proof that was already used still pays out, because the app doesn't record spent proofs.", fix);
   if (r.errorCode === E.AlreadySpent) return mk(1, "Use the same proof twice", VERDICT.BLOCKED,
     "The app refused the resend because the proof's nullifier was already spent.", fix);
   return mk(1, "Use the same proof twice", VERDICT.COULDNT_TELL,
@@ -38,7 +38,7 @@ async function recipientSwap(ctx) {
   const r = await simulate(ctx.attacker, ctx.target, "withdraw",
     [proofScVal(p.sor), u256(p.public[1]), u256(p.public[2]), addr(ctx.thiefRecipient)]);
   if (r.ok) return mk(2, "Swap the receiver's address", VERDICT.GOT_THROUGH,
-    "A valid proof was redirected to pay the attacker — the recipient isn't tied to the proof.", fix);
+    "A valid proof was redirected to pay the attacker, because the recipient isn't tied to the proof.", fix);
   if (r.errorCode === E.RecipientMismatch) return mk(2, "Swap the receiver's address", VERDICT.BLOCKED,
     "The app refused because the recipient did not match the one committed in the proof.", fix);
   if (r.errorCode === E.AlreadySpent) return mk(2, "Swap the receiver's address", VERDICT.COULDNT_TELL,
@@ -49,7 +49,7 @@ async function recipientSwap(ctx) {
 
 // ---- Attack 3: forge a proof against an unfinished trusted setup ----
 async function forgedProof(ctx) {
-  const fix = "Finish the Groth16 trusted setup: run the phase-2 contribution so gamma and delta differ, then redeploy with the new key.";
+  const fix = "Finish the Groth16 trusted setup: run the phase 2 contribution so gamma and delta differ, then redeploy with the new key.";
   if (!setupUnfinished(ctx.vk)) {
     return mk(3, "Fake proof against unfinished setup", VERDICT.BLOCKED,
       "The verification key's trusted setup looks complete (gamma and delta differ), so this particular forgery doesn't apply.", fix);
@@ -60,7 +60,7 @@ async function forgedProof(ctx) {
   if (r.ok) return mk(3, "Fake proof against unfinished setup", VERDICT.GOT_THROUGH,
     "The trusted setup was left unfinished (gamma == delta), so a forged proof with no real witness was accepted.", fix);
   if (r.errorCode === E.InvalidProof) return mk(3, "Fake proof against unfinished setup", VERDICT.COULDNT_TELL,
-    "The key shows the setup flaw, but the forged proof was rejected — the forgery may not fit this circuit's inputs.", fix);
+    "The key shows the setup flaw, but the forged proof was rejected, so the forgery may not fit this circuit's inputs.", fix);
   return mk(3, "Fake proof against unfinished setup", VERDICT.COULDNT_TELL,
     `The forged proof passed the verifier but the call failed downstream (${r.errorRaw}).`, fix);
 }
