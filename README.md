@@ -18,7 +18,8 @@ simulation** — nothing is ever stolen or sent to the network — and tells you
 
 > Heatshield **never** says an app is "safe". It only reports on these three attacks.
 
-**▶ Try it in your browser (no wallet, no setup): https://kirahszn.github.io/heatshield/**
+**▶ Try it in your browser (no wallet, no setup): https://tryheatshield.vercel.app**
+> (Backup mirror: https://kirahszn.github.io/heatshield/)
 
 ## Who it's for
 
@@ -66,7 +67,7 @@ npm run attack:protected    # all three attacks: Blocked
 There are **no secrets or environment variables to set** — the attacks run read-only
 simulations against the already-deployed testnet contracts in `demo/addresses.json`.
 (Rust and the Stellar CLI are only needed to rebuild or redeploy — see below.) You can also
-just open the [live website](https://kirahszn.github.io/heatshield/) — nothing to install.
+just open the [live website](https://tryheatshield.vercel.app) — nothing to install.
 
 ### Step by step (Windows + VS Code)
 
@@ -95,7 +96,7 @@ just open the [live website](https://kirahszn.github.io/heatshield/) — nothing
 Watch both apps get attacked live in your browser — press a button and see each attack run
 against the real testnet contracts:
 
-**https://kirahszn.github.io/heatshield/**
+**https://tryheatshield.vercel.app**  (backup mirror: https://kirahszn.github.io/heatshield/)
 
 ## What's in the repo
 
