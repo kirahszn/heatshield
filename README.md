@@ -1,29 +1,29 @@
 # Heatshield
 
-**We try to rob your app before a thief does.**
+**We test your app before someone steals from it.**
 
 Some apps let people take out money privately, by proving they are allowed to
-without revealing their details. One small mistake lets a thief take that money
-instead. Heatshield runs three real thefts against a Stellar zero-knowledge
+without revealing their details. One small mistake lets an attacker take that money
+instead. Heatshield runs three real attacks against a Stellar zero-knowledge
 withdrawal app, as a read-only simulation, and shows you which ones work.
 
 **▶ Try it in your browser (no wallet, no setup): https://tryheatshield.vercel.app**
 
-![The Heatshield home page: a big headline reading "We try to rob your app before a thief does", and a dark demo panel holding three demo-token coins with two buttons, "Rob the broken app" and "Rob the protected app".](media/hero.png)
+![The Heatshield home page: a big headline reading "We test your app before someone steals from it", and a dark demo panel holding three demo-token coins with two buttons, "Test the broken app" and "Test the protected app".](media/hero.png)
 
-Pick an app and watch. Heatshield runs the same three thefts against it and fills
-in a report. When a theft works, a coin moves from the app to the thief. The
+Pick an app and watch. Heatshield runs the same three attacks against it and fills
+in a report. When an attack works, a coin moves from the app to the attacker. The
 broken app ends up empty. The protected app keeps its pot. Every run is a real
 Stellar testnet simulation, nothing is submitted, and the coins are demo tokens
 with no value.
 
 **Broken app, built with the three mistakes on purpose:**
 
-![The broken app after a run: its pot is empty, the thief holds three coins, and the note reads "All three thefts worked. The app was emptied."](media/run-broken.png)
+![The broken app after a run: its pot is empty, the attacker holds three coins, and the note reads "All three attacks worked. The app was emptied."](media/run-broken.png)
 
 **Protected app, with the three fixes:**
 
-![The protected app after a run: its pot is untouched, the thief holds nothing, and the note reads "All three thefts were blocked. The pot is untouched."](media/run-protected.png)
+![The protected app after a run: its pot is untouched, the attacker holds nothing, and the note reads "All three attacks were blocked. The pot is untouched."](media/run-protected.png)
 
 ## Who it is for
 
@@ -41,25 +41,25 @@ Nothing to install.
 git clone https://github.com/kirahszn/heatshield
 cd heatshield
 npm install
-npm run attack:broken       # all three thefts get through
+npm run attack:broken       # all three attacks get through
 npm run attack:protected    # all three are blocked
-npm test                    # one automated test per theft, against the live testnet apps
+npm test                    # one automated test per attack, against the live testnet apps
 ```
 
 There are no secrets or environment variables to set. The attacks are read-only
 simulations against the already-deployed testnet contracts in `demo/addresses.json`.
 
-## The three thefts
+## The three attacks
 
 1. **Use a proof twice.** Resend a withdrawal that already paid out. A protected
    app records what it has paid and refuses.
 2. **Send the money elsewhere.** Take a valid, unused withdrawal and point the
-   payout at a thief. A protected app ties the receiver into the proof.
+   payout at an attacker. A protected app ties the receiver into the proof.
 3. **Forge a proof from nothing.** Make a proof with no real secret. This only
    works when the app skipped a setup step, the FoomCash mistake (`gamma == delta`).
    A protected app finished that step.
 
-For each theft Heatshield reports **Got through** (with how to fix it), **Blocked**
+For each attack Heatshield reports **Got through** (with how to fix it), **Blocked**
 (and why), or **Couldn't tell** (the attempt failed for another reason, which does
 not prove a defence). It never calls an app "safe". All proofs are Groth16 on the
 BN254 curve, verified on-chain with Stellar's built-in `bn254` host functions
@@ -69,7 +69,7 @@ BN254 curve, verified on-chain with Stellar's built-in `bn254` host functions
 
 In February 2026 a withdrawal app called FoomCash lost about $2.26M, and about
 $1.84M was later returned. It happened on Ethereum and Base, not Stellar, when
-one trusted setup step was skipped. The third theft checks for that exact mistake.
+one trusted setup step was skipped. The third attack checks for that exact mistake.
 [Read what happened](https://alpha.rekt.news/the-unfinished-proof).
 
 ## On chain (Stellar testnet)
@@ -83,14 +83,14 @@ the fixes. Each pays a valueless demo token when given a valid proof.
 | **Protected app** | `CDOAAN36NO6L2H7WVQYN5KH7B2GZO3OH5MWDREHEOWGSMMK5536EVDAH` | [view](https://stellar.expert/explorer/testnet/contract/CDOAAN36NO6L2H7WVQYN5KH7B2GZO3OH5MWDREHEOWGSMMK5536EVDAH) |
 | Demo token (DEMO, no value) | `CCMIBHRFJKFRPMUPHGP3LWDMWBTCAEZ4ZQXODE2YOWC2UXG4MZVFZBBD` | [view](https://stellar.expert/explorer/testnet/contract/CCMIBHRFJKFRPMUPHGP3LWDMWBTCAEZ4ZQXODE2YOWC2UXG4MZVFZBBD) |
 
-The real withdrawals that the first theft replays:
+The real withdrawals that the first attack replays:
 - Protected: [`b78e8f1e…`](https://stellar.expert/explorer/testnet/tx/b78e8f1e7460a990001de9dc67b89402d31643b5d584cc0713e718694d8b67f0)
 - Broken: [`9e8e6ef2…`](https://stellar.expert/explorer/testnet/tx/9e8e6ef2ec80186ea87b37d3a0688be12127dd0c56e90561eb348b4dc5a20ffd)
 
 ## Automatic record
 
 A scheduled GitHub Actions job ([`.github/workflows/record.yml`](.github/workflows/record.yml))
-runs the three thefts against both demo apps **about every hour** and appends the
+runs the three attacks against both demo apps **about every hour** and appends the
 real outcome, with its time and a link to the job log, to the data-only
 [`record` branch](https://github.com/kirahszn/heatshield/tree/record) (`record.json`).
 It is a read-only simulation: nothing is submitted and no secret key is used. The
@@ -102,7 +102,7 @@ late, so gaps show as gaps. You can see the runs on the
 
 The website has a "test your own app" box. Paste your Groth16 verification key
 (the public `verification_key.json` from snarkjs) and it is checked in your
-browser, with nothing uploaded. This check covers the third theft, the FoomCash
+browser, with nothing uploaded. This check covers the third attack, the FoomCash
 mistake, and works for any Groth16/BN254 key.
 
 ## Safety
@@ -115,10 +115,10 @@ mistake, and works for any Groth16/BN254 key.
 
 ## Honest limits
 
-- Heatshield checks exactly these three thefts. It is not an audit and does not
+- Heatshield checks exactly these three attacks. It is not an audit and does not
   certify safety.
 - It has so far been run only against our own two demo apps. The browser key
-  check works for any Groth16/BN254 key, but running the two live thefts against
+  check works for any Groth16/BN254 key, but running the two live attacks against
   your own contract expects an app shaped like these demos (a withdrawal taking a
   proof, a nullifier and a recipient).
 - Telling "Blocked" from "Couldn't tell" relies on the app returning a clear
