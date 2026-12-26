@@ -115,7 +115,7 @@ node engine/run.mjs custom your-config.json
 
 Copy [`demo/custom-example.json`](demo/custom-example.json) and fill in your
 contract address, a funded source account, the recipients, your verification key
-and your proofs (file paths are relative to the config file). The example is
+and two real proofs (file paths are relative to the config file). The example is
 ready to run as-is — it points at the broken demo app, so
 
 ```
@@ -126,9 +126,12 @@ reproduces the broken result. Add `--json` for machine-readable output. This
 runs the real attacks as a read-only Stellar simulation (nothing is submitted),
 for an app shaped like the demos: a `withdraw(proof, nullifier, root, recipient)`
 entry point using a Groth16 proof on BN254. Bad or missing input gives a clear
-message, not a crash. The third attack needs a forged proof to demonstrate on
-chain; without one it reports "Couldn't tell" and points you to the browser key
-check, which flags the flaw from the key alone.
+message, not a crash.
+
+For the third attack, Heatshield **forges the proof itself** from your
+verification key when the setup is unfinished (gamma == delta): with no witness,
+reusing the app's real Merkle root. You do not supply one. (If you want to use
+your own forged proof instead, add a `forgedProof` entry to the config.)
 
 ## Safety
 
