@@ -1,0 +1,13 @@
+{
+  "_comment": "Run the three attacks against a contract you specify. Copy this file, then swap in your own contract address, a funded source account, the recipients, your verification key and your proofs. Paths are relative to this file. This example points at Heatshield's own BROKEN demo app so you can run it right away: `node engine/run.mjs custom demo/custom-example.json`. It only works for apps shaped like the demos (a withdraw(proof, nullifier, root, recipient) entry point, Groth16 on BN254). Simulation only, nothing is submitted.",
+  "rpc": "https://soroban-testnet.stellar.org",
+  "network": "testnet",
+  "app": "CCLM56QQXXOXOD4MIMSGHUVMTMOCBYJXIMONBAH4VTETYY7TLLKEDO2A",
+  "source": "GCY6QB4SI3YPRWYRYFXVSXZFNUUKAHUO7QP3VS32SFEXHQPOENZQGC7I",
+  "recipientHonest": "GDLL233P7B237BYFPUQFOTMZV3COI7QO25P4JT5L5RHG6AMJDPPTGQGK",
+  "recipientAttacker": "GCY6QB4SI3YPRWYRYFXVSXZFNUUKAHUO7QP3VS32SFEXHQPOENZQGC7I",
+  "vk": "proofs/unfinished.vk.json",
+  "replayProof": { "sor": "proofs/unf_A.sor.json", "public": "proofs/unf_A.public.json" },
+  "swapProof":   { "sor": "proofs/unf_B.sor.json", "public": "proofs/unf_B.public.json" },
+  "forgedProof": { "sor": "proofs/forged.sor.json", "public": "proofs/forged.public.json" }
+}

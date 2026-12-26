@@ -89,21 +89,46 @@ The real withdrawals that the first attack replays:
 
 ## Automatic record
 
-A scheduled GitHub Actions job ([`.github/workflows/record.yml`](.github/workflows/record.yml))
+A self-running GitHub Actions job ([`.github/workflows/record.yml`](.github/workflows/record.yml))
 runs the three attacks against both demo apps **about every hour** and appends the
 real outcome, with its time and a link to the job log, to the data-only
 [`record` branch](https://github.com/kirahszn/heatshield/tree/record) (`record.json`).
-It is a read-only simulation: nothing is submitted and no secret key is used. The
-website shows that log, starting from zero. Scheduled runs on GitHub often run
-late, so gaps show as gaps. You can see the runs on the
+Each run waits about an hour and then starts the next one itself, so the chain
+keeps going with no schedule and no attention. It is a read-only simulation:
+nothing is submitted and no secret key is used. The website shows that log,
+starting from zero. You can see the runs on the
 [Actions tab](https://github.com/kirahszn/heatshield/actions).
 
 ## Test your own app
 
-The website has a "test your own app" box. Paste your Groth16 verification key
-(the public `verification_key.json` from snarkjs) and it is checked in your
-browser, with nothing uploaded. This check covers the third attack, the FoomCash
-mistake, and works for any Groth16/BN254 key.
+**In the browser.** The website has a "test your own app" box. Paste your Groth16
+verification key (the public `verification_key.json` from snarkjs) and it is
+checked in your browser, with nothing uploaded. This check covers the third
+attack, the FoomCash mistake, and works for any Groth16/BN254 key.
+
+**All three attacks, against your own contract.** Point the command-line tool at
+a contract you have deployed:
+
+```
+node engine/run.mjs custom your-config.json
+```
+
+Copy [`demo/custom-example.json`](demo/custom-example.json) and fill in your
+contract address, a funded source account, the recipients, your verification key
+and your proofs (file paths are relative to the config file). The example is
+ready to run as-is — it points at the broken demo app, so
+
+```
+node engine/run.mjs custom demo/custom-example.json
+```
+
+reproduces the broken result. Add `--json` for machine-readable output. This
+runs the real attacks as a read-only Stellar simulation (nothing is submitted),
+for an app shaped like the demos: a `withdraw(proof, nullifier, root, recipient)`
+entry point using a Groth16 proof on BN254. Bad or missing input gives a clear
+message, not a crash. The third attack needs a forged proof to demonstrate on
+chain; without one it reports "Couldn't tell" and points you to the browser key
+check, which flags the flaw from the key alone.
 
 ## Safety
 
@@ -117,10 +142,10 @@ mistake, and works for any Groth16/BN254 key.
 
 - Heatshield checks exactly these three attacks. It is not an audit and does not
   certify safety.
-- It has so far been run only against our own two demo apps. The browser key
-  check works for any Groth16/BN254 key, but running the two live attacks against
-  your own contract expects an app shaped like these demos (a withdrawal taking a
-  proof, a nullifier and a recipient).
+- The browser key check works for any Groth16/BN254 key. The `custom` command
+  runs all three attacks against any contract address you point it at, but it
+  expects an app shaped like these demos (a `withdraw` taking a proof, a
+  nullifier, a root and a recipient). It does not auto-detect other shapes.
 - Telling "Blocked" from "Couldn't tell" relies on the app returning a clear
   error. An app that fails opaquely reads as "Couldn't tell".
 

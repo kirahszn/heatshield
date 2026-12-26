@@ -15,7 +15,7 @@
   "dependencies": {
     "@stellar/stellar-sdk": "^17.5.0"
   },
-  "description": "Heatshield attacks your zero-knowledge app before a thief does. Three simulated attacks on Stellar zk withdrawal apps.",
+  "description": "Heatshield tests your zero-knowledge app before someone steals from it. Three simulated attacks on Stellar zk withdrawal apps.",
   "devDependencies": {
     "buffer": "^6.0.3",
     "circomlib": "^2.0.5",

@@ -40,3 +40,64 @@ export function buildContext(which) {
     replayProof: load(`${keyset}_A`), swapProof: load(`${keyset}_B`), forgedProof: load("forged"),
   };
 }
+
+const PASSPHRASE = {
+  testnet: "Test SDF Network ; September 2015",
+  public: "Public Global Stellar Network ; September 2015",
+  mainnet: "Public Global Stellar Network ; September 2015",
+};
+
+// Build a context from a user config file, so you can run the three attacks
+// against your OWN deployed contract — as long as it is shaped like the demos:
+// a `withdraw(proof, nullifier, root, recipient)` entry point with a Groth16
+// proof on BN254. Simulation only, nothing is ever submitted. File paths in the
+// config are resolved relative to the config file. See demo/custom-example.json.
+export function buildContextFromConfig(configPath) {
+  const cfgFull = path.resolve(process.cwd(), configPath);
+  if (!fs.existsSync(cfgFull))
+    throw new Error(`Heatshield: config file not found: ${cfgFull}`);
+  let cfg;
+  try { cfg = JSON.parse(fs.readFileSync(cfgFull, "utf8")); }
+  catch (e) { throw new Error(`Heatshield: ${configPath} is not valid JSON (${e.message}).`); }
+
+  const base = path.dirname(cfgFull);
+  const need = (k) => {
+    const v = cfg[k];
+    if (v === undefined || v === null || v === "")
+      throw new Error(`Heatshield: config is missing "${k}". See demo/custom-example.json for the full shape.`);
+    return v;
+  };
+  const file = (rel, label) => {
+    const full = path.isAbsolute(rel) ? rel : path.join(base, rel);
+    if (!fs.existsSync(full))
+      throw new Error(`Heatshield: ${label} file not found: ${full} (from config value "${rel}").`);
+    try { return JSON.parse(fs.readFileSync(full, "utf8")); }
+    catch (e) { throw new Error(`Heatshield: ${label} file ${full} is not valid JSON (${e.message}).`); }
+  };
+  const proof = (k) => {
+    const spec = need(k);
+    if (typeof spec !== "object" || !spec.sor || !spec.public)
+      throw new Error(`Heatshield: config "${k}" needs both a "sor" and a "public" file path.`);
+    return { sor: file(spec.sor, `${k}.sor`), public: file(spec.public, `${k}.public`) };
+  };
+
+  const net = {};
+  if (cfg.rpc) net.rpcUrl = cfg.rpc;
+  if (cfg.network) {
+    const n = String(cfg.network).toLowerCase();
+    net.networkPassphrase = PASSPHRASE[n] || cfg.network; // else treat as a literal passphrase
+  }
+
+  const ctx = {
+    target: need("app"),
+    attacker: need("source"),
+    honestRecipient: need("recipientHonest"),
+    thiefRecipient: need("recipientAttacker"),
+    vk: file(need("vk"), "vk"),
+    replayProof: proof("replayProof"),
+    swapProof: proof("swapProof"),
+    net,
+  };
+  if (cfg.forgedProof) ctx.forgedProof = proof("forgedProof");
+  return ctx;
+}
