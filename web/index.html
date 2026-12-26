@@ -12,6 +12,7 @@
 </head>
 <body>
   <header class="nav">
+   <div class="nav-inner">
     <a class="brand" href="#top" aria-label="Heatshield">
       <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
         <circle cx="16" cy="16" r="13" fill="none" stroke="currentColor" stroke-width="2.5"/>
@@ -20,7 +21,13 @@
       </svg>
       <span class="brand-word">Heatshield</span>
     </a>
-    <a class="nav-link" href="https://github.com/kirahszn/heatshield" target="_blank" rel="noopener">Source</a>
+    <nav class="nav-links" aria-label="Sections">
+      <a class="nav-link" href="#demo">Demo</a>
+      <a class="nav-link" href="#record">The record</a>
+      <a class="nav-link" href="#test">Test your app</a>
+      <a class="nav-link nav-ext" href="https://github.com/kirahszn/heatshield" target="_blank" rel="noopener">Source<span aria-hidden="true"> ↗</span></a>
+    </nav>
+   </div>
   </header>
 
   <main id="top">

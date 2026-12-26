@@ -56759,6 +56759,12 @@ async function loadRecord() {
   }
 }
 loadRecord();
+document.querySelectorAll('.nav-link[href^="#"]').forEach((a) => {
+  a.addEventListener("click", () => {
+    const el = document.querySelector(a.getAttribute("href"));
+    if (el && el.tagName === "DETAILS") el.open = true;
+  });
+});
 /*! Bundled license information:
 
 @noble/ed25519/index.js:

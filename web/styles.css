@@ -35,14 +35,29 @@ h1, h2 { margin: 0; letter-spacing: -0.025em; line-height: 1.02; }
 
 /* ---------- nav ---------- */
 .nav {
-  max-width: 1080px; margin: 0 auto; padding: 1.4rem 1.5rem;
-  display: flex; align-items: center; justify-content: space-between;
+  position: sticky; top: 0; z-index: 40;
+  background: color-mix(in srgb, var(--paper) 88%, transparent);
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--rule);
+}
+.nav-inner {
+  max-width: 1080px; margin: 0 auto; padding: 0.9rem 1.5rem;
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem;
 }
 .brand { display: inline-flex; align-items: center; gap: 0.6rem; text-decoration: none; color: var(--ink); }
 .brand-mark { width: 30px; height: 30px; color: var(--ember); flex: 0 0 auto; }
 .brand-word { font-weight: 800; font-size: 1.3rem; letter-spacing: -0.02em; }
-.nav-link { font-weight: 600; font-size: 0.95rem; text-decoration: none; color: var(--ink-soft); }
+.nav-links { display: flex; align-items: center; gap: 1.6rem; }
+.nav-link {
+  font-weight: 700; font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.06em;
+  text-decoration: none; color: var(--ink-soft); white-space: nowrap;
+}
 .nav-link:hover { color: var(--ember); }
+.nav-ext { color: var(--ink); }
+
+/* let anchor jumps clear the sticky bar */
+#top, #demo, #record, #test, #onchain { scroll-margin-top: 78px; }
+html { scroll-behavior: smooth; }
 
 main { max-width: 1080px; margin: 0 auto; padding: 0 1.5rem 4rem; }
 
@@ -226,6 +241,11 @@ footer {
 footer p { margin: 0; }
 
 @media (max-width: 620px) {
+  .nav-inner { flex-wrap: wrap; gap: 0.5rem 0; padding: 0.75rem 1.1rem; }
+  .brand { flex: 1 1 auto; }
+  .nav-links { flex: 1 1 100%; justify-content: space-between; gap: 0.5rem; }
+  .nav-link { font-size: 0.72rem; letter-spacing: 0.04em; }
+  #top, #demo, #record, #test, #onchain { scroll-margin-top: 108px; }
   .scene { flex-direction: column; }
   .party { padding: 0.9rem 1rem; }
   .pot, .bag { min-height: 44px; }

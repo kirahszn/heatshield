@@ -206,3 +206,11 @@ async function loadRecord() {
   }
 }
 loadRecord();
+
+// Nav links: if a link points at a collapsed fold, open it before the jump lands.
+document.querySelectorAll('.nav-link[href^="#"]').forEach((a) => {
+  a.addEventListener("click", () => {
+    const el = document.querySelector(a.getAttribute("href"));
+    if (el && el.tagName === "DETAILS") el.open = true;
+  });
+});
