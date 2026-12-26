@@ -17,6 +17,8 @@ simulation** — nothing is ever stolen or sent to the network — and tells you
 
 > Heatshield **never** says an app is "safe". It only reports on these three attacks.
 
+**▶ Try it in your browser (no wallet, no setup): https://kirahszn.github.io/heatshield/**
+
 ## Who it's for
 
 Developers building zero-knowledge apps on Stellar who want a quick check before launch or
@@ -76,8 +78,12 @@ demo apps. (Rust and the Stellar CLI are only needed to rebuild or redeploy — 
 There are no secrets or environment variables to set for the demo. The contract addresses
 live in `demo/addresses.json`.
 
-> A one-click website where judges press a button and watch both apps get attacked (no
-> wallet needed) is in progress and will be linked here when it lands.
+### One-click website (no wallet, no setup)
+
+Watch both apps get attacked live in your browser — press a button and see each attack run
+against the real testnet contracts:
+
+**https://kirahszn.github.io/heatshield/**
 
 ## What's in the repo
 
