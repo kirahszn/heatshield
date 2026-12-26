@@ -1,144 +1,140 @@
 import { runAttacks, VERDICT } from "../../engine/src/engine.mjs";
 import { setupUnfinished } from "../../engine/src/encoding.mjs";
 import { buildContext, ADDRESSES } from "./browser-context.mjs";
-import flawedSampleVk from "../../demo/proofs/unfinished.vk.json";
 
 const $ = (s) => document.querySelector(s);
-const EXPLORER = ADDRESSES.explorer; // …/contract/
+const EXPLORER = ADDRESSES.explorer;            // …/contract/
 const TX_EXPLORER = EXPLORER.replace("/contract/", "/tx/");
-
-// --- inject the logo mark into every slot
-const logoSvg = $("#logo").content.firstElementChild;
-document.querySelectorAll(".logo-slot").forEach((slot) => slot.appendChild(logoSvg.cloneNode(true)));
-
-const VCLASS = {
-  [VERDICT.GOT_THROUGH]: "got-through",
-  [VERDICT.BLOCKED]: "blocked",
-  [VERDICT.COULDNT_TELL]: "couldnt-tell",
-};
 const short = (id) => `${id.slice(0, 6)}…${id.slice(-4)}`;
-const cLink = (id) => `<a href="${EXPLORER}${id}" target="_blank" rel="noopener">${short(id)}</a>`;
-const txLink = (h) => `<a href="${TX_EXPLORER}${h}" target="_blank" rel="noopener">${h.slice(0, 10)}…</a>`;
 
-// per-attack on-chain reference shown on the card
-function chainRef(which, id) {
-  if (id === 1) {
-    const h = which === "protected" ? ADDRESSES.seedTx.protected : ADDRESSES.seedTx.broken;
-    return `<div class="chain">Replaying this real withdrawal: ${txLink(h)}</div>`;
-  }
-  return "";
+// Plain-language version of each theft, shown in the report.
+const THEFT = {
+  1: { title: "Use a proof twice",       line: "Take a withdrawal that already paid out and send it again." },
+  2: { title: "Send the money elsewhere", line: "Take a valid withdrawal and point the payout at the thief." },
+  3: { title: "Forge a proof from nothing", line: "Invent a proof with no real secret and try to withdraw with it." },
+};
+const ORDINAL = { 1: "First theft", 2: "Second theft", 3: "Third theft" };
+
+const STAMP = {
+  [VERDICT.GOT_THROUGH]: { cls: "paid",    text: "Paid out" },
+  [VERDICT.BLOCKED]:     { cls: "refused", text: "Refused" },
+  [VERDICT.COULDNT_TELL]:{ cls: "unclear", text: "No clear result" },
+};
+const PLAIN_RESULT = {
+  [VERDICT.GOT_THROUGH]: "The app paid the thief.",
+  [VERDICT.BLOCKED]:     "The app refused.",
+  [VERDICT.COULDNT_TELL]:"The attempt didn't give a clear answer.",
+};
+
+// --- the pot of demo tokens
+const coins = [...document.querySelectorAll("#pot .coin")];
+const bag = $("#bag");
+let taken = 0;
+
+function resetScene() {
+  taken = 0;
+  bag.innerHTML = "";
+  coins.forEach((c) => c.classList.remove("gone"));
+  $("#pot-count").textContent = "3 demo payouts";
+  $("#bag-count").textContent = "nothing yet";
+}
+function steal(slot) {
+  const c = coins[slot];
+  if (!c || c.classList.contains("gone")) return;
+  c.classList.add("gone");
+  const moved = document.createElement("span");
+  moved.className = "coin";
+  bag.appendChild(moved);
+  taken += 1;
+  const left = 3 - taken;
+  $("#pot-count").textContent = left === 0 ? "empty" : `${left} demo payout${left === 1 ? "" : "s"} left`;
+  $("#bag-count").textContent = `${taken} payout${taken === 1 ? "" : "s"}`;
 }
 
-function pendingCard(id, name) {
-  return `
-    <div class="card pending" id="card-${id}">
-      <div class="card-top">
-        <span class="idx">ATTACK 0${id}</span>
-        <span class="cname">${name}</span>
-        <span class="badge">waiting…</span>
-      </div>
-    </div>`;
+// --- the report (ledger)
+function pendingRow(id) {
+  const t = THEFT[id];
+  return `<li class="pending" id="row-${id}">
+    <div class="row-title"><span class="n">${ORDINAL[id]}</span>${t.title}</div>
+    <span class="stamp unclear">waiting</span>
+    <div class="row-detail">${t.line}</div>
+  </li>`;
 }
-function runningCard(id) {
-  const el = $(`#card-${id}`);
-  if (!el) return;
-  el.classList.remove("pending");
-  el.querySelector(".badge").innerHTML = `<span class="spinner"></span>`;
+function fillRow(r) {
+  const li = $(`#row-${r.id}`);
+  if (!li) return;
+  const s = STAMP[r.verdict];
+  li.classList.remove("pending");
+  const fix = r.verdict === VERDICT.GOT_THROUGH ? `<div class="row-fix"><b>Fix</b> ${r.fix}</div>` : "";
+  li.innerHTML = `
+    <div class="row-title"><span class="n">${ORDINAL[r.id]}</span>${THEFT[r.id].title}</div>
+    <span class="stamp ${s.cls}">${s.text}</span>
+    <div class="row-detail"><b>${PLAIN_RESULT[r.verdict]}</b> ${r.detail}</div>
+    ${fix}`;
 }
-function fillCard(which, r) {
-  const el = $(`#card-${r.id}`);
-  if (!el) return;
-  el.className = `card ${VCLASS[r.verdict]}`;
-  el.innerHTML = `
-    <div class="card-top">
-      <span class="idx">ATTACK 0${r.id}</span>
-      <span class="cname">${r.name}</span>
-      <span class="badge">${r.verdict}</span>
-    </div>
-    <div class="card-body">
-      <div class="why">${r.detail}</div>
-      ${chainRef(which, r.id)}
-      <div class="fix"><b>Fix:</b> ${r.fix}</div>
-    </div>`;
-}
-
-const NAMES = { 1: "Use the same proof twice", 2: "Swap the receiver's address", 3: "Fake proof against unfinished setup" };
 
 async function run(which) {
-  const target = which === "protected" ? ADDRESSES.protectedApp : ADDRESSES.brokenApp;
-  document.querySelectorAll(".target-btn").forEach((b) => (b.disabled = true));
-  $("#run-status").innerHTML = `Attacking the <b>${which === "protected" ? "protected" : "broken"}</b> app at ${cLink(target)}. Simulating on Stellar testnet…`;
-  $("#steps").innerHTML = [1, 2, 3].map((id) => pendingCard(id, NAMES[id])).join("");
+  const broken = which !== "protected";
+  resetScene();
+  document.querySelectorAll(".btn[id^=run-]").forEach((b) => (b.disabled = true));
+  $("#run-state").textContent = `Running three thefts on the ${broken ? "broken" : "protected"} app, simulated on Stellar testnet…`;
+  $("#ledger").innerHTML = [1, 2, 3].map(pendingRow).join("");
   try {
     await runAttacks(buildContext(which), {
-      onStart: (id) => runningCard(id),
-      onResult: (r) => fillCard(which, r),
+      onStart: () => {},
+      onResult: (r) => {
+        fillRow(r);
+        if (r.verdict === VERDICT.GOT_THROUGH) steal(r.id - 1);
+      },
     });
-    $("#run-status").innerHTML = `Done. The ${which === "protected" ? "protected" : "broken"} app at ${cLink(target)}.`;
+    $("#run-state").textContent = broken
+      ? "The broken app paid the thief on every theft it could."
+      : "The protected app kept its pot. It refused every theft.";
   } catch (e) {
-    $("#run-status").innerHTML = `Couldn't reach Stellar testnet: ${e.message}. Please try again.`;
+    $("#run-state").textContent = `Couldn't reach Stellar testnet: ${e.message}. Please try again.`;
   } finally {
-    document.querySelectorAll(".target-btn").forEach((b) => (b.disabled = false));
+    document.querySelectorAll(".btn[id^=run-]").forEach((b) => (b.disabled = false));
   }
 }
 
-$("#attack-broken").addEventListener("click", () => run("broken"));
-$("#attack-protected").addEventListener("click", () => run("protected"));
+$("#run-broken").addEventListener("click", () => run("broken"));
+$("#run-protected").addEventListener("click", () => run("protected"));
 
-// --- on-chain proof list
+// --- on-chain list
 $("#chain-list").innerHTML = [
   ["Broken app", ADDRESSES.brokenApp, EXPLORER],
   ["Protected app", ADDRESSES.protectedApp, EXPLORER],
-  ["Demo token (no value)", ADDRESSES.token, EXPLORER],
-  ["Withdrawal replayed on the broken app", ADDRESSES.seedTx.broken, TX_EXPLORER],
-  ["Withdrawal replayed on the protected app", ADDRESSES.seedTx.protected, TX_EXPLORER],
-].map(([k, id, base]) => `
-  <div class="chain-row">
-    <span class="k">${k}</span>
-    <code>${short(id)}</code>
-    <a class="go" href="${base}${id}" target="_blank" rel="noopener">Open on stellar.expert</a>
-  </div>`).join("");
+  ["Demo token, no value", ADDRESSES.token, EXPLORER],
+  ["A real withdrawal the broken app replayed", ADDRESSES.seedTx.broken, TX_EXPLORER],
+  ["A real withdrawal the protected app replayed", ADDRESSES.seedTx.protected, TX_EXPLORER],
+].map(([k, id, base]) => `<li>
+    <span class="lbl">${k}</span>
+    <a href="${base}${id}" target="_blank" rel="noopener">${short(id)}</a>
+  </li>`).join("");
 
-// --- verification-key checker (generic, client-side)
+// --- verification-key checker (client-side, covers the third theft)
 function checkVk(raw) {
   let vk;
   try { vk = JSON.parse(raw); }
   catch { return { ok: false, title: "That isn't valid JSON", body: "Paste the full contents of your verification_key.json file." }; }
-  const notes = [];
   const proto = (vk.protocol || "").toLowerCase();
   if (proto && proto !== "groth16")
     return { ok: false, title: `This looks like a ${vk.protocol} key`, body: "Heatshield checks Groth16 keys. The FoomCash mistake is specific to Groth16." };
   if (!vk.vk_gamma_2 || !vk.vk_delta_2 || !vk.IC)
-    return { ok: false, title: "This doesn't look like a Groth16 verification key", body: "Expected fields like vk_gamma_2, vk_delta_2 and IC. Export it with: snarkjs zkey export verificationkey." };
-
+    return { ok: false, title: "This doesn't look like a Groth16 verification key", body: "Expected fields like vk_gamma_2, vk_delta_2 and IC. Export it with snarkjs zkey export verificationkey." };
   let flawed = false;
   try { flawed = setupUnfinished(vk); } catch { /* malformed points */ }
-  if (flawed) {
-    return {
-      ok: false, danger: true,
-      title: "Danger: the setup looks unfinished",
-      body: "gamma and delta are identical in this key. That is the FoomCash mistake, so proofs can be forged with no real witness. Finish the Groth16 phase 2 contribution (snarkjs zkey contribute) so the two differ, then redeploy with the new key.",
-    };
-  }
-  notes.push("gamma and delta differ, so the key is not vulnerable to the FoomCash forgery.");
+  if (flawed)
+    return { ok: false, danger: true, title: "Danger: the setup looks unfinished",
+      body: "gamma and delta are identical in this key. That is the FoomCash mistake, so proofs can be forged with no real witness. Finish the Groth16 phase 2 contribution so the two differ, then redeploy with the new key." };
+  const notes = ["gamma and delta differ, so the key is not open to the FoomCash forgery."];
   if (vk.curve) notes.push(`Curve: ${vk.curve}.`);
-  if (Array.isArray(vk.IC)) notes.push(`Public inputs (from IC): ${vk.IC.length - 1}.`);
-  return {
-    ok: true,
-    title: "No sign of the FoomCash mistake",
-    body: notes.join(" ") + " This checks attack 3 only.",
-  };
+  if (Array.isArray(vk.IC)) notes.push(`Public inputs: ${vk.IC.length - 1}.`);
+  return { ok: true, title: "No sign of the FoomCash mistake", body: notes.join(" ") + " This checks the third theft only." };
 }
 function renderVk(res) {
   const box = $("#vk-result");
-  const cls = res.danger ? "got-through" : res.ok ? "blocked" : "couldnt-tell";
-  box.className = "card " + cls + " show";
-  box.innerHTML = `
-    <div class="card-top"><span class="cname">${res.title}</span></div>
-    <div class="card-body"><div class="why">${res.body}</div></div>`;
+  box.className = "vk-result " + (res.danger ? "bad" : res.ok ? "good" : "bad");
+  box.innerHTML = `<div class="v-title">${res.title}</div><p>${res.body}</p>`;
 }
 $("#vk-check").addEventListener("click", () => renderVk(checkVk($("#vk-input").value)));
-$("#vk-sample").addEventListener("click", () => {
-  $("#vk-input").value = JSON.stringify(flawedSampleVk, null, 1);
-  renderVk(checkVk($("#vk-input").value));
-});
