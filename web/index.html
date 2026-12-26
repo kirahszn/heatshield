@@ -7,52 +7,72 @@
   <meta name="description" content="Some apps let people withdraw money privately by proving they are allowed to. One mistake lets a thief take it. Heatshield runs three real thefts and shows which ones work." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Serif:ital,wght@0,400;0,500;0,600;0,700;1,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
-  <header class="masthead">
-    <div class="wordmark">Heatshield</div>
-    <div class="tagline">A theft test for private&#8209;withdrawal apps on Stellar</div>
+  <header class="nav">
+    <a class="brand" href="#top" aria-label="Heatshield">
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+        <circle cx="16" cy="16" r="13" fill="none" stroke="currentColor" stroke-width="2.5"/>
+        <circle cx="16" cy="16" r="4.5" fill="currentColor"/>
+        <path d="M16 1.5v6 M16 24.5v6 M1.5 16h6 M24.5 16h6" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+      </svg>
+      <span class="brand-word">Heatshield</span>
+    </a>
+    <a class="nav-link" href="https://github.com/kirahszn/heatshield" target="_blank" rel="noopener">Source</a>
   </header>
 
-  <main>
-    <section class="top">
-      <div class="lede">
-        <h1>We try to rob your app before a thief does.</h1>
-        <p class="lede-sub">Some apps let people take out money privately, by proving they are allowed to. One small mistake lets a thief take it instead. Heatshield runs three real thefts on the app and shows you which ones work.</p>
+  <main id="top">
+    <section class="hero">
+      <h1>We try to rob your app <span class="accent">before a thief does.</span></h1>
+      <p class="hero-sub">Some apps let people take out money privately, by proving they are allowed to. One small mistake lets a thief take it instead. Heatshield runs three real thefts on the app and shows you which ones work.</p>
+    </section>
+
+    <section class="stage" id="demo">
+      <div class="stage-top">
+        <span class="stage-kicker">The demo</span>
+        <span class="stage-sub">Demo tokens, no real value. Every run is a simulation on Stellar testnet.</span>
       </div>
 
-      <div class="panel" id="demo">
-        <div class="scene">
-          <div class="party party-app">
-            <div class="party-label">The app holds</div>
-            <div class="pot" id="pot">
-              <span class="coin" data-slot="0"></span>
-              <span class="coin" data-slot="1"></span>
-              <span class="coin" data-slot="2"></span>
-            </div>
-            <div class="party-count" id="pot-count">3 demo payouts</div>
+      <div class="scene">
+        <div class="party party-app">
+          <div class="party-label">The app holds</div>
+          <div class="pot" id="pot">
+            <span class="coin" data-slot="0"></span>
+            <span class="coin" data-slot="1"></span>
+            <span class="coin" data-slot="2"></span>
           </div>
-          <div class="handoff" id="handoff" aria-hidden="true">&#8594;</div>
-          <div class="party party-thief">
-            <div class="party-label">The thief took</div>
-            <div class="bag" id="bag"></div>
-            <div class="party-count" id="bag-count">nothing yet</div>
-          </div>
+          <div class="party-count" id="pot-count">3 demo payouts</div>
         </div>
-        <p class="scene-note">A simulation. No real tokens move.</p>
-        <div class="controls">
-          <button id="run-broken" class="btn btn-broken" type="button">Rob the broken app</button>
-          <button id="run-protected" class="btn btn-protected" type="button">Rob the protected app</button>
+        <div class="handoff" id="handoff" aria-hidden="true">
+          <svg viewBox="0 0 48 24" aria-hidden="true"><path d="M2 12h40 M34 4l9 8-9 8" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </div>
-        <p class="run-state" id="run-state" role="status">Pick an app to start. The coins are demo tokens with no value, and every run is a simulation on Stellar testnet.</p>
+        <div class="party party-thief">
+          <div class="party-label">The thief took</div>
+          <div class="bag" id="bag"></div>
+          <div class="party-count" id="bag-count">nothing yet</div>
+        </div>
       </div>
+
+      <div class="controls">
+        <button id="run-broken" class="btn btn-broken" type="button">Rob the broken app</button>
+        <button id="run-protected" class="btn btn-protected" type="button">Rob the protected app</button>
+      </div>
+      <p class="run-state" id="run-state" role="status">Pick an app to start.</p>
     </section>
 
     <section class="report" aria-label="Theft report">
       <ol class="ledger" id="ledger"></ol>
       <p class="stage-note">Heatshield never submits a transaction and never calls an app &ldquo;safe&rdquo;. It checks these three thefts only.</p>
+    </section>
+
+    <section class="record" id="record">
+      <div class="record-head">
+        <h2>The record</h2>
+        <p>About every hour, Heatshield runs the three thefts against both demo apps on its own and logs the real result here. Nothing is backfilled, and each entry links to its public job log.</p>
+      </div>
+      <ol class="record-list" id="record-list"><li class="record-note">Loading the record&hellip;</li></ol>
     </section>
 
     <section class="story">
@@ -86,7 +106,14 @@
   </main>
 
   <footer>
-    <div class="foot-brand">Heatshield</div>
+    <div class="foot-brand">
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+        <circle cx="16" cy="16" r="13" fill="none" stroke="currentColor" stroke-width="2.5"/>
+        <circle cx="16" cy="16" r="4.5" fill="currentColor"/>
+        <path d="M16 1.5v6 M16 24.5v6 M1.5 16h6 M24.5 16h6" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+      </svg>
+      Heatshield
+    </div>
     <p>Built for the Stellar Hacks: Full Orbit hackathon. <a href="https://github.com/kirahszn/heatshield" target="_blank" rel="noopener">Source on GitHub</a>.</p>
   </footer>
 

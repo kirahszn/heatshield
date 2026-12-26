@@ -172,3 +172,37 @@ function renderVk(res) {
   box.innerHTML = `<div class="v-title">${res.title}</div><p>${res.body}</p>`;
 }
 $("#vk-check").addEventListener("click", () => renderVk(checkVk($("#vk-input").value)));
+
+// --- the automatic record (reads the real data from the "record" branch)
+const RECORD_URL = "https://raw.githubusercontent.com/kirahszn/heatshield/record/record.json";
+const paidOf = (arr) => (Array.isArray(arr) ? arr.filter((v) => v === VERDICT.GOT_THROUGH).length : null);
+const fmtTime = (iso) => {
+  const d = new Date(iso);
+  if (isNaN(d)) return iso || "";
+  return d.toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "UTC" }) + " UTC";
+};
+function recRow(e) {
+  const when = `<span class="rec-time">${fmtTime(e.t)}</span>`;
+  const link = e.url ? `<a href="${e.url}" target="_blank" rel="noopener">job log</a>` : "";
+  if (e.error) return `<li>${when}<span class="rec-out rec-fail">Run failed</span>${link}</li>`;
+  const bp = paidOf(e.broken), pp = paidOf(e.protected);
+  const out = `broken app paid out ${bp ?? "?"}/3 &middot; protected app paid out ${pp ?? "?"}/3`;
+  return `<li>${when}<span class="rec-out">${out}</span>${link}</li>`;
+}
+async function loadRecord() {
+  const list = $("#record-list");
+  if (!list) return;
+  try {
+    const res = await fetch(RECORD_URL, { cache: "no-store" });
+    if (!res.ok) throw new Error(String(res.status));
+    const arr = await res.json();
+    if (!Array.isArray(arr) || arr.length === 0) {
+      list.innerHTML = `<li class="record-note">First run pending. The next scheduled run will appear here.</li>`;
+      return;
+    }
+    list.innerHTML = arr.slice().reverse().map(recRow).join("");
+  } catch {
+    list.innerHTML = `<li class="record-note">Could not load the record right now. <a href="https://github.com/kirahszn/heatshield/actions" target="_blank" rel="noopener">See the runs on GitHub</a>.</li>`;
+  }
+}
+loadRecord();
