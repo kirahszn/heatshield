@@ -83,6 +83,7 @@ h1, h2, h3 { font-family: var(--font-display); font-weight: 700; letter-spacing:
 .hero { padding: 68px 0 40px; }
 .hero h1 { font-size: clamp(2.4rem, 6vw, 4.1rem); max-width: 16ch; }
 .hero h1 .accent { background: var(--ember-grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.nowrap { white-space: nowrap; }
 .hero p.sub { font-size: 1.2rem; color: var(--text-dim); margin: 20px 0 0; max-width: 60ch; }
 .hero .eyebrow { display: block; margin-bottom: 16px; }
 
