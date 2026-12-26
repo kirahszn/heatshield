@@ -5,7 +5,7 @@
   "scripts": {
     "attack:broken": "node engine/run.mjs broken",
     "attack:protected": "node engine/run.mjs protected",
-    "test": "node --test engine/tests",
+    "test": "node --test engine/tests/attacks.test.mjs",
     "circuit": "bash scripts/build-circuit.sh",
     "proofs": "node scripts/make-proofs.mjs",
     "deploy": "bash scripts/deploy.sh",
