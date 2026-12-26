@@ -4,8 +4,9 @@
 
 Zero-knowledge apps let people prove something — "I'm allowed to withdraw" — without
 revealing their details. If the developer makes one mistake, a thief can cheat the proof
-and take money. In February 2026, FoomCash lost about $2.26M because one trusted-setup step
-was skipped ([write-up](https://alpha.rekt.news/the-unfinished-proof)).
+and take money. In February 2026, FoomCash (on Ethereum and Base, not Stellar) lost about
+$2.26M because one trusted setup step was skipped; about $1.84M was later returned
+([write-up](https://alpha.rekt.news/the-unfinished-proof)).
 
 Heatshield runs three known attacks against a Stellar zero-knowledge withdrawal app **in
 simulation** — nothing is ever stolen or sent to the network — and tells you, for each one:

@@ -56178,7 +56178,7 @@ async function replay(ctx) {
     1,
     "Use the same proof twice",
     VERDICT.GOT_THROUGH,
-    "A proof that was already used still pays out \u2014 the app doesn't record spent proofs.",
+    "A proof that was already used still pays out, because the app doesn't record spent proofs.",
     fix
   );
   if (r.errorCode === E.AlreadySpent) return mk(
@@ -56209,7 +56209,7 @@ async function recipientSwap(ctx) {
     2,
     "Swap the receiver's address",
     VERDICT.GOT_THROUGH,
-    "A valid proof was redirected to pay the attacker \u2014 the recipient isn't tied to the proof.",
+    "A valid proof was redirected to pay the attacker, because the recipient isn't tied to the proof.",
     fix
   );
   if (r.errorCode === E.RecipientMismatch) return mk(
@@ -56235,7 +56235,7 @@ async function recipientSwap(ctx) {
   );
 }
 async function forgedProof(ctx) {
-  const fix = "Finish the Groth16 trusted setup: run the phase-2 contribution so gamma and delta differ, then redeploy with the new key.";
+  const fix = "Finish the Groth16 trusted setup: run the phase 2 contribution so gamma and delta differ, then redeploy with the new key.";
   if (!setupUnfinished(ctx.vk)) {
     return mk(
       3,
@@ -56263,7 +56263,7 @@ async function forgedProof(ctx) {
     3,
     "Fake proof against unfinished setup",
     VERDICT.COULDNT_TELL,
-    "The key shows the setup flaw, but the forged proof was rejected \u2014 the forgery may not fit this circuit's inputs.",
+    "The key shows the setup flaw, but the forged proof was rejected, so the forgery may not fit this circuit's inputs.",
     fix
   );
   return mk(
@@ -56619,14 +56619,14 @@ var NAMES = { 1: "Use the same proof twice", 2: "Swap the receiver's address", 3
 async function run(which) {
   const target = which === "protected" ? ADDRESSES.protectedApp : ADDRESSES.brokenApp;
   document.querySelectorAll(".target-btn").forEach((b) => b.disabled = true);
-  $("#run-status").innerHTML = `Attacking the <b>${which === "protected" ? "protected" : "broken"}</b> app &middot; ${cLink(target)} &middot; simulating on Stellar testnet\u2026`;
+  $("#run-status").innerHTML = `Attacking the <b>${which === "protected" ? "protected" : "broken"}</b> app at ${cLink(target)}. Simulating on Stellar testnet\u2026`;
   $("#steps").innerHTML = [1, 2, 3].map((id) => pendingCard(id, NAMES[id])).join("");
   try {
     await runAttacks(buildContext(which), {
       onStart: (id) => runningCard(id),
       onResult: (r) => fillCard(which, r)
     });
-    $("#run-status").innerHTML = `Done &middot; ${which === "protected" ? "protected" : "broken"} app &middot; ${cLink(target)}`;
+    $("#run-status").innerHTML = `Done. The ${which === "protected" ? "protected" : "broken"} app at ${cLink(target)}.`;
   } catch (e) {
     $("#run-status").innerHTML = `Couldn't reach Stellar testnet: ${e.message}. Please try again.`;
   } finally {
@@ -56644,8 +56644,8 @@ $("#chain-list").innerHTML = [
 ].map(([k, id, base]) => `
   <div class="chain-row">
     <span class="k">${k}</span>
-    <code>${id}</code>
-    <a class="go" href="${base}${id}" target="_blank" rel="noopener">Open on stellar.expert \u2192</a>
+    <code>${short(id)}</code>
+    <a class="go" href="${base}${id}" target="_blank" rel="noopener">Open on stellar.expert</a>
   </div>`).join("");
 function checkVk(raw) {
   let vk;
@@ -56669,17 +56669,17 @@ function checkVk(raw) {
     return {
       ok: false,
       danger: true,
-      title: "Danger \u2014 the trusted setup looks unfinished",
-      body: "gamma and delta are identical in this key. That's the FoomCash mistake: proofs can be forged with no real witness. Finish the Groth16 phase-2 contribution (snarkjs zkey contribute) so the two differ, then redeploy with the new key."
+      title: "Danger: the setup looks unfinished",
+      body: "gamma and delta are identical in this key. That is the FoomCash mistake, so proofs can be forged with no real witness. Finish the Groth16 phase 2 contribution (snarkjs zkey contribute) so the two differ, then redeploy with the new key."
     };
   }
-  notes.push("gamma and delta differ \u2014 the key is not vulnerable to the FoomCash forgery.");
+  notes.push("gamma and delta differ, so the key is not vulnerable to the FoomCash forgery.");
   if (vk.curve) notes.push(`Curve: ${vk.curve}.`);
   if (Array.isArray(vk.IC)) notes.push(`Public inputs (from IC): ${vk.IC.length - 1}.`);
   return {
     ok: true,
     title: "No sign of the FoomCash mistake",
-    body: notes.join(" ") + " This checks attack 3 only \u2014 it is not a full audit, and Heatshield never certifies that an app is safe."
+    body: notes.join(" ") + " This checks attack 3 only."
   };
 }
 function renderVk(res) {
