@@ -14,8 +14,8 @@ withdrawal app, as a read-only simulation, and shows you which ones work.
 Pick an app and watch. Heatshield runs the same three attacks against it and fills
 in a report. When an attack works, a coin moves from the app to the attacker. The
 broken app ends up empty. The protected app keeps its pot. Every run is a real
-Stellar testnet simulation, nothing is submitted, and the coins are demo tokens
-with no value.
+Stellar testnet simulation, nothing is submitted, and the coins are test network
+XLM with no real value.
 
 **Broken app, built with the three mistakes on purpose:**
 
@@ -75,17 +75,17 @@ one trusted setup step was skipped. The third attack checks for that exact mista
 ## On chain (Stellar testnet)
 
 Two demo apps are live. One was built with the three mistakes on purpose, one has
-the fixes. Each pays a valueless demo token when given a valid proof.
+the fixes. Each pays out test network XLM (no real value) when given a valid proof.
 
 | | Contract ID | Explorer |
 |---|---|---|
-| **Broken app** | `CCLM56QQXXOXOD4MIMSGHUVMTMOCBYJXIMONBAH4VTETYY7TLLKEDO2A` | [view on Stellar Lab](https://lab.stellar.org/r/testnet/contract/CCLM56QQXXOXOD4MIMSGHUVMTMOCBYJXIMONBAH4VTETYY7TLLKEDO2A) |
-| **Protected app** | `CDOAAN36NO6L2H7WVQYN5KH7B2GZO3OH5MWDREHEOWGSMMK5536EVDAH` | [view on Stellar Lab](https://lab.stellar.org/r/testnet/contract/CDOAAN36NO6L2H7WVQYN5KH7B2GZO3OH5MWDREHEOWGSMMK5536EVDAH) |
-| Demo token (DEMO, no value) | `CCMIBHRFJKFRPMUPHGP3LWDMWBTCAEZ4ZQXODE2YOWC2UXG4MZVFZBBD` | [view on Stellar Lab](https://lab.stellar.org/r/testnet/contract/CCMIBHRFJKFRPMUPHGP3LWDMWBTCAEZ4ZQXODE2YOWC2UXG4MZVFZBBD) |
+| **Broken app** | `CA76GSTP54FAF44P4BXUZ2O6ILJA5FGU5PRM46UU2BIWQ2XZ5TJFFVX2` | [view on Stellar Lab](https://lab.stellar.org/r/testnet/contract/CA76GSTP54FAF44P4BXUZ2O6ILJA5FGU5PRM46UU2BIWQ2XZ5TJFFVX2) |
+| **Protected app** | `CAAVYWZ75Y46ZDDDGXPKCC27ESP7AF4TB2QTNRT3WJX4L7JOXR43CNJC` | [view on Stellar Lab](https://lab.stellar.org/r/testnet/contract/CAAVYWZ75Y46ZDDDGXPKCC27ESP7AF4TB2QTNRT3WJX4L7JOXR43CNJC) |
+| Test XLM (native asset) | `CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC` | [view on Stellar Lab](https://lab.stellar.org/r/testnet/contract/CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC) |
 
 The real withdrawals that the first attack replays (raw records on the Horizon testnet API):
-- Protected: [`b78e8f1e…`](https://horizon-testnet.stellar.org/transactions/b78e8f1e7460a990001de9dc67b89402d31643b5d584cc0713e718694d8b67f0)
-- Broken: [`9e8e6ef2…`](https://horizon-testnet.stellar.org/transactions/9e8e6ef2ec80186ea87b37d3a0688be12127dd0c56e90561eb348b4dc5a20ffd)
+- Protected: [`0a92fa1b…`](https://horizon-testnet.stellar.org/transactions/0a92fa1b140a285d2a3ea31e73c1df659bd7d192711d0382ab8a26b75a07bfa9)
+- Broken: [`7c322aa3…`](https://horizon-testnet.stellar.org/transactions/7c322aa337bd6da9c4316d1c4e69cb882f28f7d43635d56ec5eec8e02960cd19)
 
 ## Automatic record
 
@@ -141,7 +141,7 @@ your own forged proof instead, add a `forgedProof` entry to the config.)
 - Heatshield tests only our own demo apps, or apps whose owner agrees.
 - It never asks for a secret key and never sends an attack to the network. Every
   attack is a read-only Stellar simulation.
-- The demo apps hold only a valueless demo token. The broken app can be drained
+- The demo apps hold only test network XLM (no real value). The broken app can be drained
   by anyone, so never put anything of value in it.
 
 ## Honest limits

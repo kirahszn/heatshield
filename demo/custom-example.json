@@ -2,7 +2,7 @@
   "_comment": "Run the three attacks against a contract you specify. Copy this file, then swap in your own contract address, a funded source account, the recipients, your verification key and two real proofs (replayProof, swapProof). Paths are relative to this file. For the third attack, Heatshield forges a proof from your key itself when the setup is unfinished (gamma == delta); you only need to add a forgedProof entry if you want to supply your own. This example points at Heatshield's own BROKEN demo app so you can run it right away: `node engine/run.mjs custom demo/custom-example.json`. It only works for apps shaped like the demos (a withdraw(proof, nullifier, root, recipient) entry point, Groth16 on BN254). Simulation only, nothing is submitted.",
   "rpc": "https://soroban-testnet.stellar.org",
   "network": "testnet",
-  "app": "CCLM56QQXXOXOD4MIMSGHUVMTMOCBYJXIMONBAH4VTETYY7TLLKEDO2A",
+  "app": "CA76GSTP54FAF44P4BXUZ2O6ILJA5FGU5PRM46UU2BIWQ2XZ5TJFFVX2",
   "source": "GCY6QB4SI3YPRWYRYFXVSXZFNUUKAHUO7QP3VS32SFEXHQPOENZQGC7I",
   "recipientHonest": "GDLL233P7B237BYFPUQFOTMZV3COI7QO25P4JT5L5RHG6AMJDPPTGQGK",
   "recipientAttacker": "GCY6QB4SI3YPRWYRYFXVSXZFNUUKAHUO7QP3VS32SFEXHQPOENZQGC7I",
