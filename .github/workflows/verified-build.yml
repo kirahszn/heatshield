@@ -35,7 +35,15 @@ jobs:
 
       - name: Install Stellar CLI 30.1.0
         run: |
-          cargo install --locked stellar-cli@30.1.0 \
+          # Native deps for a from-source build (fallback path).
+          sudo apt-get update
+          sudo apt-get install -y libdbus-1-dev libudev-dev pkg-config
+          # Prefer a prebuilt binary (fast, no native build); fall back to source.
+          curl -L --proto '=https' --tlsv1.2 -sSf \
+            https://raw.githubusercontent.com/cargo-bins/cargo-binstall/main/install-from-binstall-release.sh | bash || true
+          export PATH="$HOME/.cargo/bin:$PATH"
+          cargo binstall -y stellar-cli@30.1.0 \
+            || cargo install --locked stellar-cli@30.1.0 \
             || cargo install --locked stellar-cli
           stellar --version
 
