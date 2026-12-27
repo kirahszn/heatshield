@@ -293,8 +293,9 @@ async function loadRecord() {
 }
 loadRecord();
 
-// Nav links: if a link points at a collapsed fold, open it before the jump lands.
-document.querySelectorAll('.nav-link[href^="#"]').forEach((a) => {
+// Nav links (and the "See both apps on Stellar" link under the demo buttons):
+// if a link points at a collapsed fold, open it before the jump lands.
+document.querySelectorAll('.nav-link[href^="#"], .chain-link[href^="#"]').forEach((a) => {
   a.addEventListener("click", () => {
     const el = document.querySelector(a.getAttribute("href"));
     if (el && el.tagName === "DETAILS") el.open = true;

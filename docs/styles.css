@@ -126,6 +126,21 @@ main { max-width: 1080px; margin: 0 auto; padding: 0 1.5rem 4rem; }
 .btn-protected:hover { background: #fff; color: var(--stage); border-color: #fff; }
 .btn:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
 .run-state { margin: 1.2rem 0 0; color: var(--stage-tx); font-size: 1rem; font-weight: 500; }
+/* Quiet link under the demo buttons -> opens the "See it on chain" fold. */
+.chain-link {
+  display: inline-block;
+  margin: 1.1rem 0 0;
+  color: var(--stage-tx);
+  opacity: 0.82;
+  font-size: 0.92rem;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+  text-decoration-color: rgba(255, 255, 255, 0.35);
+}
+.chain-link:hover,
+.chain-link:focus-visible { opacity: 1; text-decoration-color: currentColor; }
 
 /* ---------- report (light, statement-like) ---------- */
 .report { margin: 2.6rem 0 0; }

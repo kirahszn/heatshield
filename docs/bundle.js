@@ -56983,7 +56983,7 @@ async function loadRecord() {
   }
 }
 loadRecord();
-document.querySelectorAll('.nav-link[href^="#"]').forEach((a) => {
+document.querySelectorAll('.nav-link[href^="#"], .chain-link[href^="#"]').forEach((a) => {
   a.addEventListener("click", () => {
     const el = document.querySelector(a.getAttribute("href"));
     if (el && el.tagName === "DETAILS") el.open = true;
