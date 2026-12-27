@@ -9,7 +9,7 @@ withdrawal app, as a read-only simulation, and shows you which ones work.
 
 **▶ Try it in your browser (no wallet, no setup): https://tryheatshield.vercel.app**
 
-![The Heatshield home page: a big headline reading "We test your app before someone steals from it", and a dark demo panel holding three demo-token coins with two buttons, "Attack the broken app" and "Attack the protected app".](media/hero.png)
+![The Heatshield home page: a big headline reading "We test your app before someone steals from it", and a dark demo panel holding three test-XLM coins with two buttons, "Attack the broken app" and "Attack the protected app".](media/hero.png)
 
 Pick an app and watch. Heatshield runs the same three attacks against it and fills
 in a report. When an attack works, a coin moves from the app to the attacker. The
@@ -82,6 +82,11 @@ the fixes. Each pays out test network XLM (no real value) when given a valid pro
 | **Broken app** | `CA76GSTP54FAF44P4BXUZ2O6ILJA5FGU5PRM46UU2BIWQ2XZ5TJFFVX2` | [view on Stellar Lab](https://lab.stellar.org/r/testnet/contract/CA76GSTP54FAF44P4BXUZ2O6ILJA5FGU5PRM46UU2BIWQ2XZ5TJFFVX2) |
 | **Protected app** | `CAAVYWZ75Y46ZDDDGXPKCC27ESP7AF4TB2QTNRT3WJX4L7JOXR43CNJC` | [view on Stellar Lab](https://lab.stellar.org/r/testnet/contract/CAAVYWZ75Y46ZDDDGXPKCC27ESP7AF4TB2QTNRT3WJX4L7JOXR43CNJC) |
 | Test XLM (native asset) | `CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC` | [view on Stellar Lab](https://lab.stellar.org/r/testnet/contract/CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC) |
+
+Both apps show as a **Verified Build** on Stellar Lab: the deployed code was built
+from this repository by GitHub Actions and signed, so anyone can confirm the
+on-chain app matches this source. This checks where the code came from, not that
+the code is correct or safe.
 
 The real withdrawals that the first attack replays (raw records on the Horizon testnet API):
 - Protected: [`0a92fa1b…`](https://horizon-testnet.stellar.org/transactions/0a92fa1b140a285d2a3ea31e73c1df659bd7d192711d0382ab8a26b75a07bfa9)
