@@ -166,7 +166,7 @@ your own forged proof instead, add a `forgedProof` entry to the config.)
 
 ## Demo video
 
-A short video walkthrough will be added here.
+A short walkthrough (2 minutes): https://youtu.be/ZjCyr2m1ybc
 
 ## Build it yourself
 
