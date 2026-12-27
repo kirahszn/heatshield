@@ -102,7 +102,7 @@ main { max-width: 1080px; margin: 0 auto; padding: 0 1.5rem 4rem; }
   position: relative; transition: transform .45s ease, opacity .45s ease;
 }
 .coin::after {
-  content: "D"; position: absolute; inset: 0; display: grid; place-items: center;
+  content: "\2726"; position: absolute; inset: 0; display: grid; place-items: center;
   font-weight: 800; color: var(--gold-dk); font-size: 1.15rem;
 }
 .coin.gone { opacity: 0; transform: translateY(-14px) scale(0.5); }

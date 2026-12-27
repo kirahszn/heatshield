@@ -140,7 +140,7 @@ renderPending();   // show the three thefts before any run
 $("#chain-list").innerHTML = [
   ["Broken app", ADDRESSES.brokenApp, EXPLORER],
   ["Protected app", ADDRESSES.protectedApp, EXPLORER],
-  ["Demo token, no value", ADDRESSES.token, EXPLORER],
+  ["Test XLM (native asset)", ADDRESSES.token, EXPLORER],
   ["A real withdrawal the broken app replayed (raw record)", ADDRESSES.seedTx.broken, TX_EXPLORER],
   ["A real withdrawal the protected app replayed (raw record)", ADDRESSES.seedTx.protected, TX_EXPLORER],
 ].map(([k, id, base]) => `<li>

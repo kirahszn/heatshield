@@ -1,5 +1,8 @@
 #!/usr/bin/env bash
-# Deploys the demo token and both demo apps to Stellar testnet, funds the apps,
+# Reference build script. The demo apps that are live now are the verified builds
+# (see .github/workflows/verified-build.yml) and they pay test network XLM, not the
+# token this script deploys. This script is kept to show how the apps were first built.
+# Deploys a demo token and both demo apps to Stellar testnet, funds the apps,
 # and writes .secrets/apps.env. Needs: stellar CLI, and funded keys hs-deployer
 # and hs-thief (create with: stellar keys generate <name> --network testnet --fund).
 # Requires build artifacts: run scripts/build-circuit.sh and scripts/make-proofs.mjs first.
