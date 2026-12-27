@@ -4,9 +4,15 @@ name: Hourly record
 # hour and appends the real outcome (with its time and a link to this job log)
 # to the "record" branch. Simulation only: nothing is submitted, no secret key.
 #
-# It keeps itself going: each run waits, then starts the next run with
-# workflow_dispatch (which the default GITHUB_TOKEN is allowed to do). GitHub's
-# own cron schedule is unreliable, so the chain does not depend on it.
+# It keeps itself going: each run appends its entry, then a second job waits and
+# starts the next run with workflow_dispatch (which the default GITHUB_TOKEN is
+# allowed to do). GitHub's own cron schedule is unreliable, so the chain does
+# not depend on it.
+#
+# The gap between runs comes from the "hourly-gate" environment's wait timer, so
+# no runner sits idle during the wait. If that environment is missing or has no
+# timer, the "wait" step below still enforces the same gap by sleeping, so the
+# chain can never run back to back.
 #
 # To (re)start the chain once, run this workflow from the Actions tab (or via
 # the API) with write=false, which starts the loop without writing a manual
@@ -21,7 +27,7 @@ on:
         type: string
         default: "true"
       wait:
-        description: "Seconds to wait before starting the next run"
+        description: "Minimum seconds between runs"
         type: string
         default: "3300"
 
@@ -36,7 +42,7 @@ concurrency:
 jobs:
   record:
     runs-on: ubuntu-latest
-    timeout-minutes: 75
+    timeout-minutes: 15
     steps:
       - name: Check out the code
         uses: actions/checkout@v4
@@ -80,12 +86,54 @@ jobs:
           git commit -m "record: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
           git push origin record
 
-      - name: Wait, then start the next run itself
-        if: always()
+  # Waits, then starts the next run. The wait comes from the "hourly-gate"
+  # environment's timer (no runner allocated while it waits). The step below is a
+  # backstop: if the environment has no timer, it sleeps out the rest of the gap
+  # so the chain never runs back to back. Runs even if "record" failed, so one
+  # bad run does not break the chain.
+  next:
+    needs: record
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    environment: hourly-gate
+    steps:
+      - name: Wait out the rest of the gap, then start the next run
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           WAIT: ${{ inputs.wait }}
+          REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.run_id }}
+          REF: ${{ github.ref_name }}
         run: |
-          set -euo pipefail
-          sleep "${WAIT:-3300}"
-          gh workflow run record.yml --ref "${GITHUB_REF_NAME}" -f write=true -f wait=3300
+          target="${WAIT:-3300}"
+
+          # How long has this run already waited (the environment timer counts)?
+          started="$(gh api "repos/${REPO}/actions/runs/${RUN_ID}" --jq .run_started_at 2>/dev/null || true)"
+          start_epoch=0
+          if [ -n "$started" ]; then
+            start_epoch="$(date -u -d "$started" +%s 2>/dev/null || echo 0)"
+          fi
+          elapsed=0
+          if [ "$start_epoch" -gt 0 ]; then
+            elapsed=$(( $(date -u +%s) - start_epoch ))
+          fi
+          remain=$(( target - elapsed - 20 ))
+          if [ "$remain" -gt 0 ]; then
+            echo "Environment gave ${elapsed}s; sleeping ${remain}s more to reach ${target}s."
+            sleep "$remain"
+          else
+            echo "Environment wait of ${elapsed}s already covers the ${target}s gap; no extra sleep."
+          fi
+
+          # Start the next run, retrying transient dispatch failures.
+          for i in 1 2 3 4 5; do
+            if gh workflow run record.yml --ref "$REF" -f write=true -f wait="$target"; then
+              echo "Started the next run."
+              exit 0
+            fi
+            echo "Dispatch attempt ${i} failed; retrying in 15s."
+            sleep 15
+          done
+          echo "Could not start the next run after 5 attempts." >&2
+          exit 1
