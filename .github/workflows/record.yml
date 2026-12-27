@@ -127,8 +127,11 @@ jobs:
           fi
 
           # Start the next run, retrying transient dispatch failures.
+          # Use the REST dispatch endpoint (not "gh workflow run", which needs a
+          # checked-out repo this job doesn't have) so it works with no checkout.
           for i in 1 2 3 4 5; do
-            if gh workflow run record.yml --ref "$REF" -f write=true -f wait="$target"; then
+            if gh api -X POST "repos/${REPO}/actions/workflows/record.yml/dispatches" \
+                 -f "ref=${REF}" -f 'inputs[write]=true' -f "inputs[wait]=${target}"; then
               echo "Started the next run."
               exit 0
             fi
