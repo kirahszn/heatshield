@@ -104,7 +104,10 @@ starting from zero. You can see the runs on the
 **In the browser.** The website has a "test your own app" box. Paste your Groth16
 verification key (the public `verification_key.json` from snarkjs) and it is
 checked in your browser, with nothing uploaded. This check covers the third
-attack, the FoomCash mistake, and works for any Groth16/BN254 key.
+attack, the FoomCash mistake, and works for any Groth16/BN254 key. The same
+section can also run all three attacks on a testnet contract you point it at,
+right in the browser, with a "use our example app" button so you can try it on
+our demo in one click. It stays a read-only simulation, with no secret key.
 
 **All three attacks, against your own contract.** Point the command-line tool at
 a contract you have deployed:
@@ -116,7 +119,7 @@ node engine/run.mjs custom your-config.json
 Copy [`demo/custom-example.json`](demo/custom-example.json) and fill in your
 contract address, a funded source account, the recipients, your verification key
 and two real proofs (file paths are relative to the config file). The example is
-ready to run as-is — it points at the broken demo app, so
+ready to run as it is, since it points at the broken demo app, so
 
 ```
 node engine/run.mjs custom demo/custom-example.json

@@ -56879,7 +56879,7 @@ var ownInputs = () => ({
 });
 function ownState(msg, err) {
   const s = $("#own-state");
-  s.className = "run-state" + (err ? " own-err" : "");
+  s.className = "own-state" + (err ? " own-err" : "");
   s.textContent = msg;
 }
 $("#own-eg").addEventListener("click", () => {
@@ -56918,11 +56918,24 @@ function ownFill(r) {
     <span class="stamp ${s.cls}">${s.text}</span>
     <div class="row-plain">${PLAIN[r.id][r.verdict]}</div>${dev}`;
 }
+function ownSummarise(results) {
+  const paid = results.filter((r) => r.verdict === VERDICT.GOT_THROUGH).length;
+  const blocked = results.filter((r) => r.verdict === VERDICT.BLOCKED).length;
+  if (paid === 3) return "All three attacks got through in the simulation.";
+  if (blocked === 3) return "All three attacks were blocked in the simulation.";
+  const parts = [`${paid} of 3 attacks got through`];
+  if (blocked) parts.push(`${blocked} blocked`);
+  const unclear = 3 - paid - blocked;
+  if (unclear) parts.push(`${unclear} with no clear result`);
+  return parts.join(", ") + ".";
+}
 $("#own-run").addEventListener("click", async () => {
   let ctx;
   try {
     ctx = buildContextFromInputs(ownInputs());
   } catch (e) {
+    const fold = $("#own-enter");
+    if (fold) fold.open = true;
     ownState(e.message, true);
     return;
   }
@@ -56931,7 +56944,7 @@ $("#own-run").addEventListener("click", async () => {
   ownPending();
   try {
     const results = await runAttacks(ctx, { onResult: ownFill });
-    ownState(summarise(results));
+    ownState(ownSummarise(results));
   } catch (e) {
     ownState(`Couldn't run against that contract: ${e.message}. Check the address and that the account exists on testnet.`, true);
   } finally {

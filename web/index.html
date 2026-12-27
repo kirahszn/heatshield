@@ -113,24 +113,27 @@
           <div id="vk-result" class="vk-result"></div>
 
           <hr class="test-div">
-          <h3 class="own-h">Or run all three attacks on your own contract</h3>
+          <h3 class="own-h">Run all three attacks on your own contract</h3>
           <p>For a testnet app shaped like the demos: a <code>withdraw(proof, nullifier, root, recipient)</code> call, Groth16 on BN254. Every attack is a read-only Stellar simulation. Nothing is sent to the network and no secret key is used.</p>
-          <p class="vk-eg">No app of your own?
-            <button id="own-eg" class="link-btn" type="button">Use our example app</button> to fill the form with our broken demo.
-          </p>
-          <div class="own-grid">
-            <label class="own-f">Contract address<input id="own-app" type="text" spellcheck="false" placeholder="C…"></label>
-            <label class="own-f">Honest recipient (who the proofs pay)<input id="own-honest" type="text" spellcheck="false" placeholder="G…"></label>
-            <label class="own-f">Attacker address (submits and redirects)<input id="own-attacker" type="text" spellcheck="false" placeholder="G…"></label>
-            <label class="own-f own-wide">Verification key (JSON)<textarea id="own-vk" spellcheck="false" placeholder='{ "IC": [...], "vk_gamma_2": [...], "vk_delta_2": [...] }'></textarea></label>
-            <label class="own-f">Replay proof — proof (JSON)<textarea id="own-rp-sor" spellcheck="false" placeholder='{ "a": "…", "b": "…", "c": "…" }'></textarea></label>
-            <label class="own-f">Replay proof — public signals (JSON)<textarea id="own-rp-pub" spellcheck="false" placeholder='["…", "…", "…"]'></textarea></label>
-            <label class="own-f">Swap proof — proof (JSON)<textarea id="own-sp-sor" spellcheck="false" placeholder='{ "a": "…", "b": "…", "c": "…" }'></textarea></label>
-            <label class="own-f">Swap proof — public signals (JSON)<textarea id="own-sp-pub" spellcheck="false" placeholder='["…", "…", "…"]'></textarea></label>
+          <div class="own-actions">
+            <button id="own-eg" class="btn btn-plain" type="button">Use our example app</button>
+            <button id="own-run" class="btn btn-run-own" type="button">Run the three attacks</button>
           </div>
-          <button id="own-run" class="btn btn-plain" type="button">Run the three attacks</button>
-          <p id="own-state" class="run-state" role="status"></p>
+          <p id="own-state" class="own-state" role="status"></p>
           <ol id="own-ledger" class="ledger"></ol>
+          <details class="fold own-enter" id="own-enter">
+            <summary><span>Enter your own app instead</span><span class="fold-sign" aria-hidden="true"></span></summary>
+            <div class="own-grid">
+              <label class="own-f">Contract address<input id="own-app" type="text" spellcheck="false" placeholder="C…"></label>
+              <label class="own-f">Honest recipient, the account the proofs pay<input id="own-honest" type="text" spellcheck="false" placeholder="G…"></label>
+              <label class="own-f own-wide">Attacker account, which submits and redirects<input id="own-attacker" type="text" spellcheck="false" placeholder="G…"></label>
+              <label class="own-f own-wide">Verification key (JSON)<textarea id="own-vk" spellcheck="false" placeholder='{ "IC": [...], "vk_gamma_2": [...], "vk_delta_2": [...] }'></textarea></label>
+              <label class="own-f">Proof already used (JSON)<textarea id="own-rp-sor" spellcheck="false" placeholder='{ "a": "…", "b": "…", "c": "…" }'></textarea></label>
+              <label class="own-f">Its public signals (JSON)<textarea id="own-rp-pub" spellcheck="false" placeholder='["…", "…", "…"]'></textarea></label>
+              <label class="own-f">Proof not used yet (JSON)<textarea id="own-sp-sor" spellcheck="false" placeholder='{ "a": "…", "b": "…", "c": "…" }'></textarea></label>
+              <label class="own-f">Its public signals (JSON)<textarea id="own-sp-pub" spellcheck="false" placeholder='["…", "…", "…"]'></textarea></label>
+            </div>
+          </details>
         </div>
       </details>
     </div>
