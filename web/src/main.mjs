@@ -1,6 +1,6 @@
 import { runAttacks, VERDICT } from "../../engine/src/engine.mjs";
 import { setupUnfinished } from "../../engine/src/encoding.mjs";
-import { buildContext, ADDRESSES } from "./browser-context.mjs";
+import { buildContext, buildContextFromInputs, exampleInputs, ADDRESSES } from "./browser-context.mjs";
 import finishedVk from "../../demo/proofs/finished.vk.json";
 import unfinishedVk from "../../demo/proofs/unfinished.vk.json";
 
@@ -182,6 +182,67 @@ function loadExample(vk) {
 }
 $("#vk-eg-good").addEventListener("click", () => loadExample(finishedVk));
 $("#vk-eg-bad").addEventListener("click", () => loadExample(unfinishedVk));
+
+// --- run all three attacks on the developer's own contract (read-only sim)
+const ownInputs = () => ({
+  app: $("#own-app").value, honest: $("#own-honest").value, attacker: $("#own-attacker").value,
+  vk: $("#own-vk").value,
+  rpSor: $("#own-rp-sor").value, rpPub: $("#own-rp-pub").value,
+  spSor: $("#own-sp-sor").value, spPub: $("#own-sp-pub").value,
+});
+function ownState(msg, err) {
+  const s = $("#own-state");
+  s.className = "run-state" + (err ? " own-err" : "");
+  s.textContent = msg;
+}
+$("#own-eg").addEventListener("click", () => {
+  const e = exampleInputs();
+  $("#own-app").value = e.app; $("#own-honest").value = e.honest; $("#own-attacker").value = e.attacker;
+  $("#own-vk").value = e.vk;
+  $("#own-rp-sor").value = e.rpSor; $("#own-rp-pub").value = e.rpPub;
+  $("#own-sp-sor").value = e.spSor; $("#own-sp-pub").value = e.spPub;
+  $("#own-ledger").innerHTML = "";
+  ownState("Filled in with our broken demo app. Press Run the three attacks.");
+});
+function ownPending() {
+  $("#own-ledger").innerHTML = [1, 2, 3].map((id) => `<li class="pending" id="own-row-${id}">
+    <div class="row-title"><span class="n">${ORDINAL[id]}</span>${THEFT[id].title}</div>
+    <span class="stamp unclear">not run yet</span>
+    <div class="row-plain">${THEFT[id].line}</div>
+  </li>`).join("");
+}
+function ownFill(r) {
+  const li = $(`#own-row-${r.id}`);
+  if (!li) return;
+  const s = STAMP[r.verdict];
+  li.classList.remove("pending");
+  const dev = `
+    <details class="dev">
+      <summary>For developers</summary>
+      <p>${r.detail}</p>
+      ${r.verdict === VERDICT.GOT_THROUGH ? `<p><b>Fix.</b> ${r.fix}</p>` : ""}
+    </details>`;
+  li.innerHTML = `
+    <div class="row-title"><span class="n">${ORDINAL[r.id]}</span>${THEFT[r.id].title}</div>
+    <span class="stamp ${s.cls}">${s.text}</span>
+    <div class="row-plain">${PLAIN[r.id][r.verdict]}</div>${dev}`;
+}
+$("#own-run").addEventListener("click", async () => {
+  let ctx;
+  try { ctx = buildContextFromInputs(ownInputs()); }
+  catch (e) { ownState(e.message, true); return; }
+  $("#own-run").disabled = true;
+  ownState("Running the three attacks on your contract, simulated on Stellar testnet…");
+  ownPending();
+  try {
+    const results = await runAttacks(ctx, { onResult: ownFill });
+    ownState(summarise(results));
+  } catch (e) {
+    ownState(`Couldn't run against that contract: ${e.message}. Check the address and that the account exists on testnet.`, true);
+  } finally {
+    $("#own-run").disabled = false;
+  }
+});
 
 // --- the automatic record (reads the real data from the "record" branch)
 const RECORD_URL = "https://raw.githubusercontent.com/kirahszn/heatshield/record/record.json";

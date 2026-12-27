@@ -56623,6 +56623,64 @@ var forged_public_default = ["18115910540730528803835158107557345794246653475753
 
 // web/src/browser-context.mjs
 var ADDRESSES = addresses_default;
+var isC = (s) => /^C[A-Z2-7]{55}$/.test(s);
+var isG = (s) => /^G[A-Z2-7]{55}$/.test(s);
+function parseJson(raw, label) {
+  const t = (raw || "").trim();
+  if (!t) throw new Error(`Please paste ${label}.`);
+  try {
+    return JSON.parse(t);
+  } catch {
+    throw new Error(`${label[0].toUpperCase() + label.slice(1)} is not valid JSON. Paste the whole file contents.`);
+  }
+}
+function buildContextFromInputs(i) {
+  const need = (v, name) => {
+    const t = (v || "").trim();
+    if (!t) throw new Error(`Please fill in ${name}.`);
+    return t;
+  };
+  const app = need(i.app, "the contract address");
+  if (!isC(app)) throw new Error("The contract address should start with C and be 56 characters.");
+  const honest = need(i.honest, "the honest recipient address");
+  if (!isG(honest)) throw new Error("The honest recipient should be a G\u2026 testnet account address.");
+  const attacker = need(i.attacker, "the attacker address");
+  if (!isG(attacker)) throw new Error("The attacker should be a G\u2026 testnet account address.");
+  const vk = parseJson(i.vk, "the verification key");
+  if (!vk.IC || !vk.vk_gamma_2 || !vk.vk_delta_2)
+    throw new Error("That verification key is missing fields like IC, vk_gamma_2 and vk_delta_2. Export it with snarkjs zkey export verificationkey.");
+  const proof = (sor, pub, label) => {
+    const s = parseJson(sor, `${label} proof`);
+    if (!s.a || !s.b || !s.c) throw new Error(`The ${label} proof should be a JSON object with a, b and c.`);
+    const p = parseJson(pub, `${label} public signals`);
+    if (!Array.isArray(p)) throw new Error(`The ${label} public signals should be a JSON array of decimal strings.`);
+    return { sor: s, public: p };
+  };
+  return {
+    attacker,
+    // the account that submits (read-only sim)
+    target: app,
+    honestRecipient: honest,
+    thiefRecipient: attacker,
+    vk,
+    replayProof: proof(i.rpSor, i.rpPub, "replay"),
+    swapProof: proof(i.spSor, i.spPub, "swap"),
+    net: {}
+    // testnet default
+  };
+}
+function exampleInputs() {
+  return {
+    app: addresses_default.brokenApp,
+    honest: addresses_default.deployer,
+    attacker: addresses_default.thief,
+    vk: JSON.stringify(unfinished_vk_default, null, 2),
+    rpSor: JSON.stringify(unf_A_sor_default, null, 2),
+    rpPub: JSON.stringify(unf_A_public_default),
+    spSor: JSON.stringify(unf_B_sor_default, null, 2),
+    spPub: JSON.stringify(unf_B_public_default)
+  };
+}
 function buildContext(which) {
   const broken = which !== "protected";
   const p = broken ? { vk: unfinished_vk_default, A: { sor: unf_A_sor_default, public: unf_A_public_default }, B: { sor: unf_B_sor_default, public: unf_B_public_default } } : { vk: finished_vk_default, A: { sor: fin_A_sor_default, public: fin_A_public_default }, B: { sor: fin_B_sor_default, public: fin_B_public_default } };
@@ -56809,6 +56867,77 @@ function loadExample(vk) {
 }
 $("#vk-eg-good").addEventListener("click", () => loadExample(finished_vk_default));
 $("#vk-eg-bad").addEventListener("click", () => loadExample(unfinished_vk_default));
+var ownInputs = () => ({
+  app: $("#own-app").value,
+  honest: $("#own-honest").value,
+  attacker: $("#own-attacker").value,
+  vk: $("#own-vk").value,
+  rpSor: $("#own-rp-sor").value,
+  rpPub: $("#own-rp-pub").value,
+  spSor: $("#own-sp-sor").value,
+  spPub: $("#own-sp-pub").value
+});
+function ownState(msg, err) {
+  const s = $("#own-state");
+  s.className = "run-state" + (err ? " own-err" : "");
+  s.textContent = msg;
+}
+$("#own-eg").addEventListener("click", () => {
+  const e = exampleInputs();
+  $("#own-app").value = e.app;
+  $("#own-honest").value = e.honest;
+  $("#own-attacker").value = e.attacker;
+  $("#own-vk").value = e.vk;
+  $("#own-rp-sor").value = e.rpSor;
+  $("#own-rp-pub").value = e.rpPub;
+  $("#own-sp-sor").value = e.spSor;
+  $("#own-sp-pub").value = e.spPub;
+  $("#own-ledger").innerHTML = "";
+  ownState("Filled in with our broken demo app. Press Run the three attacks.");
+});
+function ownPending() {
+  $("#own-ledger").innerHTML = [1, 2, 3].map((id) => `<li class="pending" id="own-row-${id}">
+    <div class="row-title"><span class="n">${ORDINAL[id]}</span>${THEFT[id].title}</div>
+    <span class="stamp unclear">not run yet</span>
+    <div class="row-plain">${THEFT[id].line}</div>
+  </li>`).join("");
+}
+function ownFill(r) {
+  const li = $(`#own-row-${r.id}`);
+  if (!li) return;
+  const s = STAMP[r.verdict];
+  li.classList.remove("pending");
+  const dev = `
+    <details class="dev">
+      <summary>For developers</summary>
+      <p>${r.detail}</p>
+      ${r.verdict === VERDICT.GOT_THROUGH ? `<p><b>Fix.</b> ${r.fix}</p>` : ""}
+    </details>`;
+  li.innerHTML = `
+    <div class="row-title"><span class="n">${ORDINAL[r.id]}</span>${THEFT[r.id].title}</div>
+    <span class="stamp ${s.cls}">${s.text}</span>
+    <div class="row-plain">${PLAIN[r.id][r.verdict]}</div>${dev}`;
+}
+$("#own-run").addEventListener("click", async () => {
+  let ctx;
+  try {
+    ctx = buildContextFromInputs(ownInputs());
+  } catch (e) {
+    ownState(e.message, true);
+    return;
+  }
+  $("#own-run").disabled = true;
+  ownState("Running the three attacks on your contract, simulated on Stellar testnet\u2026");
+  ownPending();
+  try {
+    const results = await runAttacks(ctx, { onResult: ownFill });
+    ownState(summarise(results));
+  } catch (e) {
+    ownState(`Couldn't run against that contract: ${e.message}. Check the address and that the account exists on testnet.`, true);
+  } finally {
+    $("#own-run").disabled = false;
+  }
+});
 var RECORD_URL = "https://raw.githubusercontent.com/kirahszn/heatshield/record/record.json";
 var paidOf = (arr) => Array.isArray(arr) ? arr.filter((v) => v === VERDICT.GOT_THROUGH).length : null;
 var fmtTime = (iso) => {

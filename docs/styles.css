@@ -229,6 +229,23 @@ label[for="vk-input"] { display: block; font-weight: 600; font-size: 0.92rem; co
 .vk-result.bad .v-title { color: var(--ember); }
 .vk-result.good .v-title { color: var(--green); }
 .vk-result p { margin: 0.4rem 0 0; font-size: 0.95rem; color: var(--ink-soft); }
+
+/* "attack your own contract" form */
+.test-div { border: none; border-top: 1px solid var(--rule-dk); margin: 1.8rem 0 1.2rem; }
+.own-h { font-size: 1.15rem; margin: 0 0 0.5rem; }
+.own-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.9rem 1.1rem; margin-top: 0.4rem; }
+.own-f { display: flex; flex-direction: column; font-weight: 600; font-size: 0.9rem; color: var(--ink-soft); gap: 0.35rem; }
+.own-f.own-wide { grid-column: 1 / -1; }
+.own-f input, .own-f textarea {
+  width: 100%; padding: 0.7rem; font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 0.82rem; color: var(--ink); background: var(--card);
+  border: 1px solid var(--rule-dk); border-radius: 8px; font-weight: 400;
+}
+.own-f textarea { min-height: 92px; resize: vertical; }
+.own-f.own-wide textarea { min-height: 130px; }
+#own-ledger { margin-top: 1.1rem; }
+.run-state.own-err { color: var(--ember); font-weight: 600; }
+@media (max-width: 620px) { .own-grid { grid-template-columns: 1fr; } }
 code { font-family: ui-monospace, Menlo, monospace; font-size: 0.85em; background: var(--card); border: 1px solid var(--rule); padding: 0.05em 0.35em; border-radius: 4px; }
 
 /* ---------- footer ---------- */
