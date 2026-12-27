@@ -9,7 +9,7 @@ withdrawal app, as a read-only simulation, and shows you which ones work.
 
 **▶ Try it in your browser (no wallet, no setup): https://tryheatshield.vercel.app**
 
-![The Heatshield home page: a big headline reading "We test your app before someone steals from it", and a dark demo panel holding three demo-token coins with two buttons, "Test the broken app" and "Test the protected app".](media/hero.png)
+![The Heatshield home page: a big headline reading "We test your app before someone steals from it", and a dark demo panel holding three demo-token coins with two buttons, "Attack the broken app" and "Attack the protected app".](media/hero.png)
 
 Pick an app and watch. Heatshield runs the same three attacks against it and fills
 in a report. When an attack works, a coin moves from the app to the attacker. The
