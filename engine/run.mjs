@@ -3,8 +3,8 @@
 //   node engine/run.mjs custom <config.json> [--json] run against your own contract
 //
 // "custom" runs the three attacks against a contract you point it at, for an app
-// shaped like the demos (a withdraw(proof, nullifier, root, recipient) entry
-// point, Groth16 on BN254). See demo/custom-example.json for the config shape.
+// shaped like the demos (a withdraw(proof, nullifier_hash, recipient_input,
+// recipient) entry point, Groth16 on BN254). See demo/custom-example.json.
 import { runAttacks } from "./src/engine.mjs";
 import { buildContext, buildContextFromConfig } from "./src/context.mjs";
 

@@ -49,7 +49,7 @@ const PASSPHRASE = {
 
 // Build a context from a user config file, so you can run the three attacks
 // against your OWN deployed contract — as long as it is shaped like the demos:
-// a `withdraw(proof, nullifier, root, recipient)` entry point with a Groth16
+// a `withdraw(proof, nullifier_hash, recipient_input, recipient)` entry point with a Groth16
 // proof on BN254. Simulation only, nothing is ever submitted. File paths in the
 // config are resolved relative to the config file. See demo/custom-example.json.
 export function buildContextFromConfig(configPath) {

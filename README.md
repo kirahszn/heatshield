@@ -127,8 +127,9 @@ node engine/run.mjs custom demo/custom-example.json
 
 reproduces the broken result. Add `--json` for machine-readable output. This
 runs the real attacks as a read-only Stellar simulation (nothing is submitted),
-for an app shaped like the demos: a `withdraw(proof, nullifier, root, recipient)`
-entry point using a Groth16 proof on BN254. Bad or missing input gives a clear
+for an app shaped like the demos: a `withdraw(proof, nullifier_hash, recipient_input, recipient)`
+entry point using a Groth16 proof on BN254 (the Merkle root is baked into the
+app's config, not passed in). Bad or missing input gives a clear
 message, not a crash.
 
 For the third attack, Heatshield **forges the proof itself** from your
@@ -151,9 +152,12 @@ your own forged proof instead, add a `forgedProof` entry to the config.)
 - The browser key check works for any Groth16/BN254 key. The `custom` command
   runs all three attacks against any contract address you point it at, but it
   expects an app shaped like these demos (a `withdraw` taking a proof, a
-  nullifier, a root and a recipient). It does not auto-detect other shapes.
-- Telling "Blocked" from "Couldn't tell" relies on the app returning a clear
-  error. An app that fails opaquely reads as "Couldn't tell".
+  nullifier hash, a recipient input and a recipient). It does not auto-detect
+  other shapes.
+- Telling "Blocked" from "Couldn't tell" relies on the app returning the same
+  numbered errors as the demos (already-spent, wrong recipient, invalid proof).
+  An app that uses different error codes, or fails opaquely, reads as
+  "Couldn't tell".
 
 ## Demo video
 
