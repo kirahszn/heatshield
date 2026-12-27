@@ -79,13 +79,13 @@ the fixes. Each pays a valueless demo token when given a valid proof.
 
 | | Contract ID | Explorer |
 |---|---|---|
-| **Broken app** | `CCLM56QQXXOXOD4MIMSGHUVMTMOCBYJXIMONBAH4VTETYY7TLLKEDO2A` | [view](https://stellar.expert/explorer/testnet/contract/CCLM56QQXXOXOD4MIMSGHUVMTMOCBYJXIMONBAH4VTETYY7TLLKEDO2A) |
-| **Protected app** | `CDOAAN36NO6L2H7WVQYN5KH7B2GZO3OH5MWDREHEOWGSMMK5536EVDAH` | [view](https://stellar.expert/explorer/testnet/contract/CDOAAN36NO6L2H7WVQYN5KH7B2GZO3OH5MWDREHEOWGSMMK5536EVDAH) |
-| Demo token (DEMO, no value) | `CCMIBHRFJKFRPMUPHGP3LWDMWBTCAEZ4ZQXODE2YOWC2UXG4MZVFZBBD` | [view](https://stellar.expert/explorer/testnet/contract/CCMIBHRFJKFRPMUPHGP3LWDMWBTCAEZ4ZQXODE2YOWC2UXG4MZVFZBBD) |
+| **Broken app** | `CCLM56QQXXOXOD4MIMSGHUVMTMOCBYJXIMONBAH4VTETYY7TLLKEDO2A` | [view on Stellar Lab](https://lab.stellar.org/r/testnet/contract/CCLM56QQXXOXOD4MIMSGHUVMTMOCBYJXIMONBAH4VTETYY7TLLKEDO2A) |
+| **Protected app** | `CDOAAN36NO6L2H7WVQYN5KH7B2GZO3OH5MWDREHEOWGSMMK5536EVDAH` | [view on Stellar Lab](https://lab.stellar.org/r/testnet/contract/CDOAAN36NO6L2H7WVQYN5KH7B2GZO3OH5MWDREHEOWGSMMK5536EVDAH) |
+| Demo token (DEMO, no value) | `CCMIBHRFJKFRPMUPHGP3LWDMWBTCAEZ4ZQXODE2YOWC2UXG4MZVFZBBD` | [view on Stellar Lab](https://lab.stellar.org/r/testnet/contract/CCMIBHRFJKFRPMUPHGP3LWDMWBTCAEZ4ZQXODE2YOWC2UXG4MZVFZBBD) |
 
-The real withdrawals that the first attack replays:
-- Protected: [`b78e8f1e…`](https://stellar.expert/explorer/testnet/tx/b78e8f1e7460a990001de9dc67b89402d31643b5d584cc0713e718694d8b67f0)
-- Broken: [`9e8e6ef2…`](https://stellar.expert/explorer/testnet/tx/9e8e6ef2ec80186ea87b37d3a0688be12127dd0c56e90561eb348b4dc5a20ffd)
+The real withdrawals that the first attack replays (raw records on the Horizon testnet API):
+- Protected: [`b78e8f1e…`](https://horizon-testnet.stellar.org/transactions/b78e8f1e7460a990001de9dc67b89402d31643b5d584cc0713e718694d8b67f0)
+- Broken: [`9e8e6ef2…`](https://horizon-testnet.stellar.org/transactions/9e8e6ef2ec80186ea87b37d3a0688be12127dd0c56e90561eb348b4dc5a20ffd)
 
 ## Automatic record
 

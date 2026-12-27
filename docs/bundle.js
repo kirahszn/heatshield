@@ -56365,7 +56365,8 @@ async function runAttacks(ctx, hooks = {}) {
 var addresses_default = {
   network: "Test SDF Network ; September 2015",
   rpc: "https://soroban-testnet.stellar.org",
-  explorer: "https://stellar.expert/explorer/testnet/contract/",
+  explorer: "https://lab.stellar.org/r/testnet/contract/",
+  txExplorer: "https://horizon-testnet.stellar.org/transactions/",
   token: "CCMIBHRFJKFRPMUPHGP3LWDMWBTCAEZ4ZQXODE2YOWC2UXG4MZVFZBBD",
   deployer: "GDLL233P7B237BYFPUQFOTMZV3COI7QO25P4JT5L5RHG6AMJDPPTGQGK",
   thief: "GCY6QB4SI3YPRWYRYFXVSXZFNUUKAHUO7QP3VS32SFEXHQPOENZQGC7I",
@@ -56640,7 +56641,7 @@ function buildContext(which) {
 // web/src/main.mjs
 var $ = (s) => document.querySelector(s);
 var EXPLORER = ADDRESSES.explorer;
-var TX_EXPLORER = EXPLORER.replace("/contract/", "/tx/");
+var TX_EXPLORER = ADDRESSES.txExplorer;
 var short = (id) => `${id.slice(0, 6)}\u2026${id.slice(-4)}`;
 var THEFT = {
   1: { title: "Use a proof twice", line: "Take a withdrawal that already paid out and send it again." },
@@ -56761,8 +56762,8 @@ $("#chain-list").innerHTML = [
   ["Broken app", ADDRESSES.brokenApp, EXPLORER],
   ["Protected app", ADDRESSES.protectedApp, EXPLORER],
   ["Demo token, no value", ADDRESSES.token, EXPLORER],
-  ["A real withdrawal the broken app replayed", ADDRESSES.seedTx.broken, TX_EXPLORER],
-  ["A real withdrawal the protected app replayed", ADDRESSES.seedTx.protected, TX_EXPLORER]
+  ["A real withdrawal the broken app replayed (raw record)", ADDRESSES.seedTx.broken, TX_EXPLORER],
+  ["A real withdrawal the protected app replayed (raw record)", ADDRESSES.seedTx.protected, TX_EXPLORER]
 ].map(([k, id, base]) => `<li>
     <span class="lbl">${k}</span>
     <a href="${base}${id}" target="_blank" rel="noopener">${short(id)}</a>

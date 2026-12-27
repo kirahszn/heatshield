@@ -5,8 +5,8 @@ import finishedVk from "../../demo/proofs/finished.vk.json";
 import unfinishedVk from "../../demo/proofs/unfinished.vk.json";
 
 const $ = (s) => document.querySelector(s);
-const EXPLORER = ADDRESSES.explorer;            // …/contract/
-const TX_EXPLORER = EXPLORER.replace("/contract/", "/tx/");
+const EXPLORER = ADDRESSES.explorer;            // Stellar Lab …/contract/
+const TX_EXPLORER = ADDRESSES.txExplorer;       // Horizon …/transactions/ (raw JSON)
 const short = (id) => `${id.slice(0, 6)}…${id.slice(-4)}`;
 
 // Plain-language version of each theft, shown in the report.
@@ -141,8 +141,8 @@ $("#chain-list").innerHTML = [
   ["Broken app", ADDRESSES.brokenApp, EXPLORER],
   ["Protected app", ADDRESSES.protectedApp, EXPLORER],
   ["Demo token, no value", ADDRESSES.token, EXPLORER],
-  ["A real withdrawal the broken app replayed", ADDRESSES.seedTx.broken, TX_EXPLORER],
-  ["A real withdrawal the protected app replayed", ADDRESSES.seedTx.protected, TX_EXPLORER],
+  ["A real withdrawal the broken app replayed (raw record)", ADDRESSES.seedTx.broken, TX_EXPLORER],
+  ["A real withdrawal the protected app replayed (raw record)", ADDRESSES.seedTx.protected, TX_EXPLORER],
 ].map(([k, id, base]) => `<li>
     <span class="lbl">${k}</span>
     <a href="${base}${id}" target="_blank" rel="noopener">${short(id)}</a>

@@ -1,7 +1,8 @@
 {
   "network": "Test SDF Network ; September 2015",
   "rpc": "https://soroban-testnet.stellar.org",
-  "explorer": "https://stellar.expert/explorer/testnet/contract/",
+  "explorer": "https://lab.stellar.org/r/testnet/contract/",
+  "txExplorer": "https://horizon-testnet.stellar.org/transactions/",
   "token": "CCMIBHRFJKFRPMUPHGP3LWDMWBTCAEZ4ZQXODE2YOWC2UXG4MZVFZBBD",
   "deployer": "GDLL233P7B237BYFPUQFOTMZV3COI7QO25P4JT5L5RHG6AMJDPPTGQGK",
   "thief": "GCY6QB4SI3YPRWYRYFXVSXZFNUUKAHUO7QP3VS32SFEXHQPOENZQGC7I",
