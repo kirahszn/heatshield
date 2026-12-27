@@ -41,6 +41,9 @@ if (json) {
 } else {
   console.log(`\nHeatshield — ${heading}`);
   console.log(`${network} · simulation only · checks three attacks, does NOT certify safety\n`);
-  for (const r of results)
-    console.log(`  [${r.verdict}]  Attack ${r.id}: ${r.name}\n     ${r.detail}\n     Fix: ${r.fix}\n`);
+  for (const r of results) {
+    // Only an attack that got through needs a fix; a blocked app already did it.
+    const fix = r.verdict === "Got through" ? `\n     Fix: ${r.fix}` : "";
+    console.log(`  [${r.verdict}]  Attack ${r.id}: ${r.name}\n     ${r.detail}${fix}\n`);
+  }
 }
